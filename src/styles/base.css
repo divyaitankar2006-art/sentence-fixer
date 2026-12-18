@@ -41,7 +41,7 @@ body {
   min-height: 100%;
   font-family: var(--font-body);
   color: var(--ink);
-  background: linear-gradient(135deg, #fff1c9 0%, #ffd6e8 45%, #d6f4ff 100%);
+  background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 38%, #bae6fd 70%, #bbf7d0 100%);
   background-attachment: fixed;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
@@ -75,8 +75,6 @@ input {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.55) 2px, transparent 2px);
-  background-size: 28px 28px;
 }
 
 .floating-glyph {
@@ -84,10 +82,10 @@ input {
   font-family: var(--font-display);
   font-weight: 700;
   user-select: none;
-  opacity: 0.24;
+  opacity: 0.42;
   animation: floatDrift var(--dur, 14s) ease-in-out infinite;
   animation-delay: var(--delay, 0s);
-  filter: drop-shadow(0 3px 6px rgba(45, 35, 74, 0.08));
+  text-shadow: 0 4px 0 rgba(45, 35, 74, 0.16), 0 10px 18px rgba(45, 35, 74, 0.14);
 }
 
 .confetti-canvas {
@@ -119,28 +117,181 @@ input {
   z-index: 2;
 }
 
-/* Layered Scenic World Backdrops */
+/* Layered 3D Scenic World Backdrops */
 .env-backdrop {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
+  perspective: 1100px;
 }
 
 .world-zone .env-backdrop {
   position: absolute;
-  opacity: 0.78;
+  opacity: 0.88;
+}
+
+.env-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  transition: transform 0.25s ease-out;
+}
+
+.env-layer-far {
+  transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -4px), 0) scale(1.03);
+}
+
+.env-layer-mid {
+  transform: translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -8px), 0) scale(1.04);
+}
+
+.env-layer-float {
+  transform: translate3d(calc(var(--px, 0) * 18px), calc(var(--py, 0) * 12px), 0);
+}
+
+.env-sky-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky-village {
+  background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 42%, #bae6fd 78%, #d9f99d 100%);
+}
+
+.env-light-beam {
+  position: absolute;
+  inset: -15% -10% auto;
+  height: 75%;
+  pointer-events: none;
+  filter: blur(28px);
+  opacity: 0.72;
+}
+
+.beam-sunny {
+  background: radial-gradient(circle at 86% 14%, rgba(255, 251, 204, 0.92), transparent 52%),
+    radial-gradient(circle at 20% 22%, rgba(255, 255, 255, 0.45), transparent 48%);
+}
+
+.beam-forest {
+  background: radial-gradient(circle at 30% 15%, rgba(167, 243, 208, 0.7), transparent 52%),
+    radial-gradient(circle at 75% 25%, rgba(253, 224, 71, 0.35), transparent 45%);
+}
+
+.beam-city {
+  background: radial-gradient(circle at 22% 20%, rgba(196, 181, 253, 0.7), transparent 55%),
+    radial-gradient(circle at 80% 18%, rgba(56, 189, 248, 0.45), transparent 50%);
+}
+
+.beam-castle {
+  background: radial-gradient(circle at 50% 10%, rgba(255, 209, 102, 0.42), transparent 58%),
+    radial-gradient(circle at 80% 30%, rgba(255, 94, 126, 0.25), transparent 48%);
+}
+
+.float-3d-prop {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  filter: drop-shadow(0 8px 12px rgba(45, 35, 74, 0.22));
+  animation: gentleBob 4.4s ease-in-out infinite;
+}
+
+.p-v-letter-1 {
+  top: 15%;
+  left: 4%;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffd86f 0%, #f59e0b 100%);
+  color: #2d234a;
+  border: 3px solid #2d234a;
+  box-shadow: 0 6px 0 #b45309;
+  transform: rotate(-10deg);
+}
+
+.p-v-letter-2 {
+  top: 24%;
+  right: 4.5%;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ff8fa3 0%, #ff5e7e 100%);
+  color: #ffffff;
+  border: 3px solid #2d234a;
+  box-shadow: 0 6px 0 #be185d;
+  animation-delay: -1.4s;
+}
+
+.p-v-letter-3 {
+  top: 42%;
+  left: 2.5%;
+  padding: 5px 13px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #93c5fd 0%, #3b82f6 100%);
+  color: #ffffff;
+  border: 3px solid #2d234a;
+  box-shadow: 0 5px 0 #1d4ed8;
+  animation-delay: -2.4s;
+}
+
+.p-v-star-1 {
+  top: 13%;
+  left: 20%;
+  color: #ffd166;
+  text-shadow: 0 3px 0 #d97706;
+  animation-delay: -0.9s;
+}
+
+.p-v-star-2 {
+  top: 39%;
+  right: 3%;
+  color: #fef08a;
+  text-shadow: 0 3px 0 #d97706;
+  animation-delay: -2.1s;
+}
+
+.p-forest-1 {
+  bottom: 24%;
+  left: 5%;
+}
+.p-forest-2 {
+  top: 18%;
+  right: 8%;
+  animation-delay: -2.1s;
+}
+.p-city-1 {
+  top: 18%;
+  left: 7%;
+}
+.p-city-2 {
+  top: 20%;
+  right: 7%;
+  animation-delay: -1.5s;
+}
+.p-castle-1 {
+  top: 16%;
+  left: 7%;
+}
+.p-castle-2 {
+  top: 18%;
+  right: 8%;
+  animation-delay: -2s;
+}
+
+.float-book {
+  animation: gentleBob 3.8s ease-in-out infinite;
+}
+
+.float-cube {
+  animation: floatDrift 5.2s ease-in-out infinite;
 }
 
 .env-svg-scene {
   position: absolute;
-  bottom: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: auto;
-  min-height: 210px;
-  max-height: 360px;
+  height: 100%;
 }
 
 .cloud-drift-1 {
@@ -149,6 +300,38 @@ input {
 
 .cloud-drift-2 {
   animation: cloudFloat 21s ease-in-out infinite reverse;
+}
+
+.cloud-drift-3 {
+  animation: cloudFloat 26s ease-in-out infinite;
+}
+
+.tree-sway-1 {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: treeSway 6.2s ease-in-out infinite;
+}
+
+.tree-sway-2 {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: treeSway 7.4s ease-in-out infinite reverse;
+}
+
+.flower-sway-1 {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: flowerSway 3.6s ease-in-out infinite;
+}
+
+.flower-sway-2 {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: flowerSway 4.2s ease-in-out infinite reverse;
+}
+
+.smoke-puff {
+  animation: smokeRise 4.5s ease-in-out infinite;
 }
 
 .firefly {
@@ -462,7 +645,39 @@ input {
     transform: translateX(0);
   }
   50% {
-    transform: translateX(26px);
+    transform: translateX(28px);
+  }
+}
+
+@keyframes treeSway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+@keyframes flowerSway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes smokeRise {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.95);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(-10px) scale(1.1);
+    opacity: 0.35;
   }
 }
 
@@ -543,6 +758,16 @@ input {
 
 .anim-shake {
   animation: shake 0.42s ease;
+}
+
+@media (max-width: 1080px) {
+  .p-v-letter-1,
+  .p-v-letter-2,
+  .p-v-letter-3,
+  .p-v-star-1,
+  .p-v-star-2 {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {

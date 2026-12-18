@@ -21,7 +21,7 @@ export function renderFinalWinScreen({ navigate }) {
 
   const container = document.createElement('div');
   container.className = 'screen screen-final-win';
-  container.insertAdjacentHTML('beforeend', renderWorldEnvironment(3));
+  container.insertAdjacentHTML('beforeend', renderWorldEnvironment(4));
 
   container.appendChild(
     renderTopBar({
@@ -40,11 +40,11 @@ export function renderFinalWinScreen({ navigate }) {
 
   main.innerHTML = `
     <div class="final-win-card">
-      <div class="win-crown-tag">👑 CASE CLOSED! ALL 3 WORLDS CONQUERED!</div>
+      <div class="win-crown-tag">👑 CASE CLOSED! ALL 4 WORLDS &amp; 20 LEVELS CONQUERED!</div>
 
       <h1 class="final-win-title">CONGRATULATIONS, SENTENCE MASTER!</h1>
       <p class="final-win-subtitle">
-        You fixed every broken sentence across the Village, Forest, and Royal Castle!
+        You fixed every broken sentence across the Village, Forest, Fantasy City, and Detective Castle!
       </p>
 
       <div class="final-stage-visual">

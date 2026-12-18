@@ -18,98 +18,87 @@ export const WORLDS = [
   {
     id: 1,
     slug: 'village',
-    name: 'Beginner Detective Village',
-    shortName: 'Beginner World',
-    tagline: 'Sunny streets, cozy cottages & first sentence clues!',
+    name: 'WORLD 1 – Beginner Detectives',
+    shortName: 'Beginner Village',
+    tagline: 'Sunny 3D cartoon village with capital letters & basic punctuation!',
     levelRange: [1, 5],
     accentColor: '#FF8C42',
     secondaryColor: '#FFD166',
-    bgGradient: 'linear-gradient(180deg, #BCEBFF 0%, #FFF3C4 60%, #D9F99D 100%)',
+    bgGradient: 'linear-gradient(180deg, #B8E8FF 0%, #FFF3C4 62%, #D9F99D 100%)',
     badgeEmoji: '🏡'
   },
   {
     id: 2,
     slug: 'forest',
-    name: 'Mystery Adventure Forest',
-    shortName: 'Adventure World',
-    tagline: 'Glowing trails, fireflies & hidden punctuation puzzles!',
+    name: 'WORLD 2 – Sentence Explorers',
+    shortName: 'Adventure Forest',
+    tagline: 'Magical 3D forest with glowing mushrooms, scrambles & grammar clues!',
     levelRange: [6, 10],
     accentColor: '#10B981',
     secondaryColor: '#34D399',
-    bgGradient: 'linear-gradient(180deg, #B9FBC0 0%, #98F5E1 52%, #72EFDD 100%)',
+    bgGradient: 'linear-gradient(180deg, #B9FBC0 0%, #98F5E1 52%, #6EE7B7 100%)',
     badgeEmoji: '🌲'
   },
   {
     id: 3,
-    slug: 'castle',
-    name: 'Master Detective Castle',
-    shortName: 'Master World',
-    tagline: 'Golden stars, treasure chests & the Grand Mystery!',
+    slug: 'city',
+    name: 'WORLD 3 – Grammar Masters',
+    shortName: 'Fantasy City',
+    tagline: 'Vibrant 3D fantasy city with floating books, apostrophes & commas!',
     levelRange: [11, 15],
     accentColor: '#6C4EFF',
-    secondaryColor: '#FFD166',
-    bgGradient: 'linear-gradient(180deg, #2D1E6B 0%, #4C35B5 55%, #7B61FF 100%)',
+    secondaryColor: '#38BDF8',
+    bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #EDE9FE 55%, #DBEAFE 100%)',
+    badgeEmoji: '🏙️'
+  },
+  {
+    id: 4,
+    slug: 'castle',
+    name: 'WORLD 4 – Ultimate Detectives',
+    shortName: 'Detective Castle',
+    tagline: 'Grand 3D castle with treasure chests, golden stars & final challenges!',
+    levelRange: [16, 20],
+    accentColor: '#F59E0B',
+    secondaryColor: '#FF5E7E',
+    bgGradient: 'linear-gradient(180deg, #241759 0%, #43329E 55%, #6C4EFF 100%)',
     badgeEmoji: '🏰',
     isDark: true
   }
 ];
 
-// Clean helper constructors for multi-mistake validation
-function capMistake(id, wordIndex, wrongChar, correctChar, options, hintLabel) {
-  return {
-    id,
-    kind: 'capLetter',
-    wordIndex,
-    wrongChar,
-    correctChar,
-    options,
-    hintLabel
-  };
+function cap(id, wordIndex, wrongChar, correctChar, options, hintLabel) {
+  return { id, kind: 'capLetter', wordIndex, wrongChar, correctChar, options, hintLabel };
 }
 
-function wordMistake(id, wordIndex, wrongText, fixedText, options, hintLabel) {
-  return {
-    id,
-    kind: 'wordFix',
-    wordIndex,
-    wrongText,
-    fixedText,
-    options,
-    hintLabel
-  };
+function wordFix(id, wordIndex, wrongText, fixedText, options, hintLabel) {
+  return { id, kind: 'wordFix', wordIndex, wrongText, fixedText, options, hintLabel };
 }
 
-function endPunctMistake(correctPunctuation, hintLabel) {
-  return {
-    id: 'end-punct',
-    kind: 'endPunctuation',
-    correctPunctuation,
-    options: ['.', '?', '!'],
-    hintLabel
-  };
+function endP(correctPunctuation, hintLabel) {
+  return { id: 'end-punct', kind: 'endPunctuation', correctPunctuation, options: ['.', '?', '!'], hintLabel };
 }
 
-function escapeRegex(str) {
+function esc(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function chkStartCap(correctFirstWord) {
+function chkStartCap(firstWord) {
   return {
-    id: `start-${correctFirstWord}`,
-    hintLabel: `capital letter at the start ("${correctFirstWord}")`,
-    test: (s) => new RegExp(`^${escapeRegex(correctFirstWord)}(?=\\b|\\s|,)`).test(s)
+    id: `start-${firstWord}`,
+    hintLabel: `capital letter at the start ("${firstWord}")`,
+    test: (s) => new RegExp(`^${esc(firstWord)}(?=\\b|\\s|,)`).test(s)
   };
 }
 
-function chkExactToken(id, token, hintLabel) {
+function chkTok(id, token, hintLabel) {
   return {
     id,
     hintLabel,
-    test: (s) => new RegExp(`(?:^|\\s)${escapeRegex(token)}(?=$|\\s|[.?!,])`).test(s)
+    test: (s) => new RegExp(`(?:^|\\s)${esc(token)}(?=$|\\s|[.?!,])`).test(s)
   };
 }
 
-function chkEndMark(mark) {
+function chkEnd(mark) {
   const names = {
     '.': 'missing full stop (.) at the end',
     '?': 'missing question mark (?) at the end',
@@ -122,404 +111,336 @@ function chkEndMark(mark) {
   };
 }
 
+function ddQ(id, broken, correctPunctuation, hint) {
+  return {
+    id,
+    type: 'dragDrop',
+    broken,
+    correctPunctuation,
+    options: ['.', '?', '!', ','],
+    fixedSentence: `${broken}${correctPunctuation}`,
+    hint
+  };
+}
+
+function mcQ(id, broken, correctPunctuation, hint) {
+  return {
+    id,
+    type: 'multipleChoice',
+    broken,
+    correctPunctuation,
+    options: ['.', '?', '!'],
+    fixedSentence: `${broken}${correctPunctuation}`,
+    hint
+  };
+}
+
+function scrambleQ(id, jumbledWords, answerSentence, hint) {
+  return {
+    id,
+    type: 'scramble',
+    jumbledWords,
+    fixedSentence: answerSentence,
+    hint
+  };
+}
+
 export const LEVELS = [
   // =========================================================
-  // WORLD 1: BEGINNER DETECTIVE VILLAGE (Levels 1–5)
+  // WORLD 1 – BEGINNER DETECTIVES (LEVELS 1–5)
   // =========================================================
   {
     id: 1,
     worldId: 1,
-    name: 'Sunny Street Caps',
-    subtitle: 'Fix BOTH the starting capital letter AND the ending full stop!',
+    name: 'Capital Letter Challenge',
+    subtitle: 'Fix starting capitals, "I", and missing full stops!',
     gameplayType: 'clickSelect',
     gameplayLabel: 'Click & Select',
-    iconEmoji: '🏘️',
+    iconEmoji: '🔤',
     themeColor: '#FF8C42',
     accentColor: '#FFD166',
-    mascotIntro: 'Welcome to Beginner Village! Watch closely—every sentence here has TWO mistakes: a missing capital letter and a missing full stop (.)!',
+    mascotIntro: 'Welcome to Level 1! Spot EVERY mistake—fix the starting capital letter AND the ending full stop!',
     questions: [
       {
         id: 'l1q1',
         type: 'clickSelect',
         broken: 'i love playing football',
         fixedSentence: 'I love playing football.',
-        hint: 'Fix the capital "I" at the start AND tap the glowing box at the end for a full stop (.)!',
-        mistakes: [
-          capMistake('m1', 0, 'i', 'I', ['I', 'L', 'P', 'F'], 'capital "I" at the start'),
-          endPunctMistake('.', 'full stop (.) at the end')
-        ]
+        hint: 'Make "i" capital I and tap the end box for a full stop (.)!',
+        mistakes: [cap('m1', 0, 'i', 'I', ['I', 'L', 'P', 'F'], 'capital "I" at the start'), endP('.', 'full stop (.) at the end')]
       },
       {
         id: 'l1q2',
         type: 'clickSelect',
         broken: 'my puppy has a red ball',
         fixedSentence: 'My puppy has a red ball.',
-        hint: 'Make "m" a capital M, and add a full stop (.) at the end!',
-        mistakes: [
-          capMistake('m1', 0, 'm', 'M', ['M', 'P', 'R', 'B'], 'capital "M" at the start'),
-          endPunctMistake('.', 'full stop (.) at the end')
-        ]
+        hint: 'Fix "m" to capital M and add a full stop (.)!',
+        mistakes: [cap('m1', 0, 'm', 'M', ['M', 'P', 'R', 'B'], 'capital "M" at the start'), endP('.', 'full stop (.) at the end')]
       },
       {
         id: 'l1q3',
         type: 'clickSelect',
         broken: 'the yellow bus goes fast',
         fixedSentence: 'The yellow bus goes fast.',
-        hint: 'Fix the first letter "t" to capital T, plus add the missing full stop (.)!',
-        mistakes: [
-          capMistake('m1', 0, 't', 'T', ['T', 'Y', 'B', 'G'], 'capital "T" at the start'),
-          endPunctMistake('.', 'full stop (.) at the end')
-        ]
+        hint: 'Start with capital T and finish with a full stop (.)!',
+        mistakes: [cap('m1', 0, 't', 'T', ['T', 'Y', 'B', 'G'], 'capital "T" at the start'), endP('.', 'full stop (.) at the end')]
       },
       {
         id: 'l1q4',
         type: 'clickSelect',
         broken: 'birds sing in the morning',
         fixedSentence: 'Birds sing in the morning.',
-        hint: 'Tap "b" to turn it into capital B, and finish with a full stop (.)!',
-        mistakes: [
-          capMistake('m1', 0, 'b', 'B', ['B', 'S', 'M', 'I'], 'capital "B" at the start'),
-          endPunctMistake('.', 'full stop (.) at the end')
-        ]
+        hint: 'Capital B for Birds plus a full stop (.) at the end!',
+        mistakes: [cap('m1', 0, 'b', 'B', ['B', 'S', 'M', 'I'], 'capital "B" at the start'), endP('.', 'full stop (.) at the end')]
       },
       {
         id: 'l1q5',
         type: 'clickSelect',
         broken: 'our garden has pink roses',
         fixedSentence: 'Our garden has pink roses.',
-        hint: 'Start with capital O and finish with a full stop (.)!',
-        mistakes: [
-          capMistake('m1', 0, 'o', 'O', ['O', 'G', 'P', 'R'], 'capital "O" at the start'),
-          endPunctMistake('.', 'full stop (.) at the end')
-        ]
+        hint: 'Tap "o" to make capital O and add the full stop (.)!',
+        mistakes: [cap('m1', 0, 'o', 'O', ['O', 'G', 'P', 'R'], 'capital "O" at the start'), endP('.', 'full stop (.) at the end')]
+      },
+      {
+        id: 'l1q6',
+        type: 'clickSelect',
+        broken: 'Yesterday, i painted a rainbow.',
+        fixedSentence: 'Yesterday, I painted a rainbow.',
+        hint: 'The standalone word "i" is ALWAYS a capital I!',
+        mistakes: [cap('m1', 1, 'i', 'I', ['I', 'Y', 'P', 'R'], 'capital letter for "I"')]
+      },
+      {
+        id: 'l1q7',
+        type: 'clickSelect',
+        broken: 'cats like chasing yarn',
+        fixedSentence: 'Cats like chasing yarn.',
+        hint: 'Fix capital C at the start and add a full stop (.)!',
+        mistakes: [cap('m1', 0, 'c', 'C', ['C', 'L', 'Y', 'A'], 'capital "C" at the start'), endP('.', 'full stop (.) at the end')]
+      },
+      {
+        id: 'l1q8',
+        type: 'clickSelect',
+        broken: 'sunny days make me smile',
+        fixedSentence: 'Sunny days make me smile.',
+        hint: 'Capital S for Sunny and a full stop (.) at the end!',
+        mistakes: [cap('m1', 0, 's', 'S', ['S', 'D', 'M', 'E'], 'capital "S" at the start'), endP('.', 'full stop (.) at the end')]
       }
     ]
   },
   {
     id: 2,
     worldId: 1,
-    name: 'Bakery Name Badges',
-    subtitle: 'Catch ALL missing capital letters for names, places & "I"!',
-    gameplayType: 'clickSelect',
-    gameplayLabel: 'Click & Select',
-    iconEmoji: '🧁',
-    themeColor: '#FF6B9D',
-    accentColor: '#FFD166',
-    mascotIntro: 'People’s names, cities, and the word "I" always wear capital crowns—check every word in the sentence!',
+    name: 'Full Stop Adventure',
+    subtitle: 'Drag the round full stop (.) to finish every village story!',
+    gameplayType: 'dragDrop',
+    gameplayLabel: 'Drag & Drop',
+    iconEmoji: '🛑',
+    themeColor: '#2EC4B6',
+    accentColor: '#80ED99',
+    mascotIntro: 'Drag the full stop (.) into the glowing box at the end of each telling sentence!',
     questions: [
-      {
-        id: 'l2q1',
-        type: 'clickSelect',
-        broken: 'We saw sam at the park.',
-        fixedSentence: 'We saw Sam at the park.',
-        hint: 'Sam is a person’s name! Tap the "s" in "sam".',
-        mistakes: [
-          capMistake('m1', 2, 's', 'S', ['S', 'W', 'P', 'A'], 'capital letter for the name "Sam"')
-        ]
-      },
-      {
-        id: 'l2q2',
-        type: 'clickSelect',
-        broken: 'Yesterday, i baked a cake.',
-        fixedSentence: 'Yesterday, I baked a cake.',
-        hint: 'Even in the middle of a sentence, the word "I" is ALWAYS capital!',
-        mistakes: [
-          capMistake('m1', 1, 'i', 'I', ['I', 'Y', 'B', 'C'], 'capital letter for "I"')
-        ]
-      },
-      {
-        id: 'l2q3',
-        type: 'clickSelect',
-        broken: 'My sister mia likes muffins.',
-        fixedSentence: 'My sister Mia likes muffins.',
-        hint: 'Spot the sister’s name in the middle of the sentence!',
-        mistakes: [
-          capMistake('m1', 2, 'm', 'M', ['M', 'S', 'L', 'K'], 'capital letter for the name "Mia"')
-        ]
-      },
-      {
-        id: 'l2q4',
-        type: 'clickSelect',
-        broken: 'Today max and i played tag.',
-        fixedSentence: 'Today Max and I played tag.',
-        hint: 'Careful! There are TWO lowercase mistakes here: "max" AND "i"!',
-        mistakes: [
-          capMistake('m1', 1, 'm', 'M', ['M', 'T', 'P', 'A'], 'capital letter for the name "Max"'),
-          capMistake('m2', 3, 'i', 'I', ['I', 'M', 'A', 'T'], 'capital letter for "I"')
-        ]
-      },
-      {
-        id: 'l2q5',
-        type: 'clickSelect',
-        broken: 'my friend lives in nagpur',
-        fixedSentence: 'My friend lives in Nagpur.',
-        hint: 'There are THREE mistakes: start of the sentence ("My"), the city name ("Nagpur"), and the full stop (.)!',
-        mistakes: [
-          capMistake('m1', 0, 'm', 'M', ['M', 'F', 'L', 'N'], 'capital "M" at the start'),
-          capMistake('m2', 4, 'n', 'N', ['N', 'M', 'I', 'F'], 'capital "N" for the city "Nagpur"'),
-          endPunctMistake('.', 'full stop (.) at the end')
-        ]
-      }
+      ddQ('l2q1', 'She is my best friend', '.', 'This calm telling sentence ends with a full stop (.).'),
+      ddQ('l2q2', 'The orange cat naps in the sun', '.', 'Telling what the cat does needs a full stop (.).'),
+      ddQ('l2q3', 'We water the daisies every day', '.', 'Finish this daily habit with a full stop (.).'),
+      ddQ('l2q4', 'A blue butterfly landed on my hat', '.', 'End this cute story sentence with (.).'),
+      ddQ('l2q5', 'The village bell rings at noon', '.', 'Not a question or shout—use a full stop (.).'),
+      ddQ('l2q6', 'My little brother rides a blue bike', '.', 'This tells us a fact—drop the full stop (.).'),
+      ddQ('l2q7', 'Warm muffins cool on the kitchen shelf', '.', 'A calm description ends with (.).'),
+      ddQ('l2q8', 'Our friendly postman waves every morning', '.', 'Give this village sentence a neat full stop (.).')
     ]
   },
   {
     id: 3,
     worldId: 1,
-    name: 'Garden Full Stops',
-    subtitle: 'Drag the round full stop (.) to end each calm village sentence!',
-    gameplayType: 'dragDrop',
-    gameplayLabel: 'Drag & Drop',
-    iconEmoji: '🌷',
-    themeColor: '#2EC4B6',
-    accentColor: '#80ED99',
-    mascotIntro: 'Drag the full stop (.) into the glowing box at the end of each telling sentence!',
+    name: 'Question Mark Mystery',
+    subtitle: 'Spot the asking sentences and pick the right punctuation!',
+    gameplayType: 'multipleChoice',
+    gameplayLabel: 'Choose Mark',
+    iconEmoji: '❓',
+    themeColor: '#7B61FF',
+    accentColor: '#38BDF8',
+    mascotIntro: 'Look for asking words like Where, Who, Why, Can, and Do—pick the right mark!',
     questions: [
-      {
-        id: 'l3q1',
-        type: 'dragDrop',
-        broken: 'She is my best friend',
-        correctPunctuation: '.',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'She is my best friend.',
-        hint: 'This is a calm telling sentence. Drop the full stop (.) at the end!'
-      },
-      {
-        id: 'l3q2',
-        type: 'dragDrop',
-        broken: 'The orange cat naps in the sun',
-        correctPunctuation: '.',
-        options: ['?', '.', '!', ','],
-        fixedSentence: 'The orange cat naps in the sun.',
-        hint: 'It tells us what the cat is doing—use a full stop (.).'
-      },
-      {
-        id: 'l3q3',
-        type: 'dragDrop',
-        broken: 'We water the daisies every day',
-        correctPunctuation: '.',
-        options: ['!', ',', '.', '?'],
-        fixedSentence: 'We water the daisies every day.',
-        hint: 'Not a question or a shout—finish it neatly with a full stop (.)!'
-      },
-      {
-        id: 'l3q4',
-        type: 'dragDrop',
-        broken: 'A blue butterfly landed on my hat',
-        correctPunctuation: '.',
-        options: [',', '!', '?', '.'],
-        fixedSentence: 'A blue butterfly landed on my hat.',
-        hint: 'Finish this cute garden story with a full stop (.).'
-      },
-      {
-        id: 'l3q5',
-        type: 'dragDrop',
-        broken: 'The village bell rings at noon',
-        correctPunctuation: '.',
-        options: ['.', '!', '?', ','],
-        fixedSentence: 'The village bell rings at noon.',
-        hint: 'Drag the round dot (.) to end the sentence!'
-      }
+      mcQ('l3q1', 'Where do you live', '?', '"Where" asks a question—choose (?)!'),
+      mcQ('l3q2', 'Can penguins swim under the ice', '?', 'It is asking if penguins can swim—use (?).'),
+      mcQ('l3q3', 'The library opens at nine o’clock', '.', 'Careful! This tells a fact, so use a full stop (.).'),
+      mcQ('l3q4', 'Why is the sky blue in the daytime', '?', '"Why" starts a curiosity question—pick (?).'),
+      mcQ('l3q5', 'Do you want to ride bikes with me', '?', 'Asking yes or no needs a question mark (?).'),
+      mcQ('l3q6', 'Who left muddy footprints on the porch', '?', '"Who" is a detective question word—use (?)!'),
+      mcQ('l3q7', 'When does the puppet show begin', '?', '"When" asks for a time—pick (?).'),
+      mcQ('l3q8', 'Which puppy has the floppy ears', '?', '"Which" asks you to choose—use (?).')
     ]
   },
   {
     id: 4,
     worldId: 1,
-    name: 'Park Signpost Choice',
-    subtitle: 'Is the sentence telling (.), asking (?), or shouting (!)?',
+    name: 'Exclamation Mark Island',
+    subtitle: 'Catch big feelings, warnings & cheers with (!), (?), or (.)!',
     gameplayType: 'multipleChoice',
     gameplayLabel: 'Choose Mark',
-    iconEmoji: '🪧',
-    themeColor: '#7B61FF',
-    accentColor: '#FF85A1',
-    mascotIntro: 'Read the voice in each sentence! Pick . for telling, ? for asking, or ! for big excitement.',
+    iconEmoji: '🏝️',
+    themeColor: '#FF5E7E',
+    accentColor: '#FFD166',
+    mascotIntro: 'Welcome to Exclamation Mark Island! Spot excited cheers and urgent warnings (!)!',
     questions: [
-      {
-        id: 'l4q1',
-        type: 'multipleChoice',
-        broken: 'Where do you live',
-        correctPunctuation: '?',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Where do you live?',
-        hint: '"Where" is an asking word! Questions end with a question mark (?).'
-      },
-      {
-        id: 'l4q2',
-        type: 'multipleChoice',
-        broken: 'Watch out for that giant puddle',
-        correctPunctuation: '!',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Watch out for that giant puddle!',
-        hint: 'That sounds urgent and loud! Pick the exclamation mark (!).'
-      },
-      {
-        id: 'l4q3',
-        type: 'multipleChoice',
-        broken: 'The bakery smells like fresh bread',
-        correctPunctuation: '.',
-        options: ['.', '?', '!'],
-        fixedSentence: 'The bakery smells like fresh bread.',
-        hint: 'This is a calm statement telling us something. Pick (.).'
-      },
-      {
-        id: 'l4q4',
-        type: 'multipleChoice',
-        broken: 'Do you want to ride bikes with me',
-        correctPunctuation: '?',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Do you want to ride bikes with me?',
-        hint: 'It asks for an answer—yes or no! Use (?).'
-      },
-      {
-        id: 'l4q5',
-        type: 'multipleChoice',
-        broken: 'Hooray, our kite is flying so high',
-        correctPunctuation: '!',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Hooray, our kite is flying so high!',
-        hint: '"Hooray" is full of joy! Choose (!).'
-      }
+      mcQ('l4q1', 'Watch out for that giant puddle', '!', 'Urgent warnings use an exclamation mark (!)!'),
+      mcQ('l4q2', 'Hooray, our kite is flying so high', '!', '"Hooray" is bursting with excitement—pick (!).'),
+      mcQ('l4q3', 'What a colorful seashells collection', '!', '"What a..." shows big amazement—use (!)!'),
+      mcQ('l4q4', 'Did you hear the ocean waves', '?', 'Wait—this asks a question! Pick (?).'),
+      mcQ('l4q5', 'Look at those sparkling fireworks', '!', 'Fireworks bring wonder—choose (!).'),
+      mcQ('l4q6', 'Yay, we built the tallest sandcastle', '!', '"Yay" shows big celebration—use (!)!'),
+      mcQ('l4q7', 'Pelicans glide smoothly over the bay', '.', 'This one calmly tells what pelicans do—use (.).'),
+      mcQ('l4q8', 'Stop, the ice cream truck is here', '!', 'Excited shouting uses an exclamation mark (!)!')
     ]
   },
   {
     id: 5,
     worldId: 1,
     isBoss: true,
-    name: 'Village Square Boss',
-    subtitle: 'BOSS CHALLENGE: Fix ALL mistakes in each Village Square case!',
+    name: 'Basic Punctuation Challenge',
+    subtitle: 'WORLD 1 BOSS: Combine capitals & . ? ! to clear Beginner Village!',
     gameplayType: 'mixed',
     gameplayLabel: 'Boss Challenge',
     iconEmoji: '👑',
     themeColor: '#F59E0B',
     accentColor: '#FF6B6B',
-    mascotIntro: 'Boss Challenge! Check every capital letter, name, and ending punctuation across 6 Village mysteries!',
+    mascotIntro: 'World 1 Boss! Use all your Village skills across 8 mixed detective puzzles!',
     questions: [
       {
         id: 'l5q1',
         type: 'clickSelect',
         broken: 'every house has a bright door',
         fixedSentence: 'Every house has a bright door.',
-        hint: 'Fix the capital "E" at the start AND add the full stop (.) at the end!',
-        mistakes: [
-          capMistake('m1', 0, 'e', 'E', ['E', 'H', 'B', 'D'], 'capital "E" at the start'),
-          endPunctMistake('.', 'full stop (.) at the end')
-        ]
+        hint: 'Fix capital E at the start AND the full stop (.) at the end!',
+        mistakes: [cap('m1', 0, 'e', 'E', ['E', 'H', 'B', 'D'], 'capital "E" at the start'), endP('.', 'full stop (.) at the end')]
       },
-      {
-        id: 'l5q2',
-        type: 'multipleChoice',
-        broken: 'Who painted the golden mailbox',
-        correctPunctuation: '?',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Who painted the golden mailbox?',
-        hint: '"Who" asks a mystery question!'
-      },
-      {
-        id: 'l5q3',
-        type: 'dragDrop',
-        broken: 'The friendly postman waves to everyone',
-        correctPunctuation: '.',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'The friendly postman waves to everyone.',
-        hint: 'Drag the full stop (.) to finish this telling sentence.'
-      },
+      mcQ('l5q2', 'Who painted the golden mailbox', '?', '"Who" asks a village mystery question!'),
+      ddQ('l5q3', 'Bakers wake up before sunrise', '.', 'Drag the full stop (.) for this calm fact.'),
       {
         id: 'l5q4',
         type: 'clickSelect',
-        broken: 'My neighbor lily grows giant pumpkins.',
-        fixedSentence: 'My neighbor Lily grows giant pumpkins.',
-        hint: 'Spot the neighbor’s name that needs a capital letter!',
+        broken: 'Today max and i walked home.',
+        fixedSentence: 'Today Max and I walked home.',
+        hint: 'Two capital mistakes here: "max" AND "i"!',
         mistakes: [
-          capMistake('m1', 2, 'l', 'L', ['L', 'M', 'G', 'P'], 'capital letter for the name "Lily"')
+          cap('m1', 1, 'm', 'M', ['M', 'T', 'H', 'W'], 'capital "M" for the name "Max"'),
+          cap('m2', 3, 'i', 'I', ['I', 'M', 'A', 'T'], 'capital letter for "I"')
         ]
       },
+      mcQ('l5q5', 'Wow, that rainbow has seven bright colors', '!', '"Wow" shows excitement—pick (!)!'),
+      ddQ('l5q6', 'Are the baby ducks swimming in the pond', '?', 'It asks "Are the baby ducks...?"—drag (?)!'),
       {
-        id: 'l5q5',
-        type: 'multipleChoice',
-        broken: 'Look at those sparkling fireworks',
-        correctPunctuation: '!',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Look at those sparkling fireworks!',
-        hint: 'Fireworks are exciting! Pick the exclamation mark (!).'
-      },
-      {
-        id: 'l5q6',
+        id: 'l5q7',
         type: 'rewrite',
         broken: 'the puppy chased a yellow leaf',
         displayAnswer: 'The puppy chased a yellow leaf.',
-        hint: 'Fix both mistakes: capital "T" at the start and a full stop (.) at the end!',
-        checks: [chkStartCap('The'), chkEndMark('.')]
+        hint: 'Fix both mistakes: capital "T" and a full stop (.)!',
+        checks: [chkStartCap('The'), chkEnd('.')]
+      },
+      {
+        id: 'l5q8',
+        type: 'rewrite',
+        broken: 'where is my red umbrella',
+        displayAnswer: 'Where is my red umbrella?',
+        hint: 'Capital "W" for Where and a question mark (?) at the end!',
+        checks: [chkStartCap('Where'), chkEnd('?')]
       }
     ]
   },
 
   // =========================================================
-  // WORLD 2: MYSTERY ADVENTURE FOREST (Levels 6–10)
+  // WORLD 2 – SENTENCE EXPLORERS (LEVELS 6–10)
   // =========================================================
   {
     id: 6,
     worldId: 2,
-    name: 'Glowing Vine Caps',
-    subtitle: 'Fix days, places, apostrophes & missing full stops!',
+    name: 'Proper Noun Detective',
+    subtitle: 'Spot lowercase names of people, cities, countries & days!',
     gameplayType: 'clickSelect',
     gameplayLabel: 'Click & Select',
-    iconEmoji: '🌿',
+    iconEmoji: '🪪',
     themeColor: '#10B981',
     accentColor: '#FDE047',
-    mascotIntro: 'Welcome to Adventure Forest! Some clues hide more than one mistake—check every word and ending!',
+    mascotIntro: 'Proper nouns—people, cities, countries, and days—ALWAYS start with a capital letter! Spot every mistake!',
     questions: [
       {
         id: 'l6q1',
         type: 'clickSelect',
-        broken: 'On monday, we hiked the forest trail.',
-        fixedSentence: 'On Monday, we hiked the forest trail.',
-        hint: 'Days of the week like Monday always start with a capital letter!',
-        mistakes: [
-          capMistake('m1', 1, 'm', 'M', ['M', 'O', 'W', 'F'], 'capital letter for "Monday"')
-        ]
+        broken: 'We saw sam at the park.',
+        fixedSentence: 'We saw Sam at the park.',
+        hint: 'Sam is a friend’s name—give it a capital S!',
+        mistakes: [cap('m1', 2, 's', 'S', ['S', 'W', 'P', 'A'], 'capital letter for "Sam"')]
       },
       {
         id: 'l6q2',
         type: 'clickSelect',
-        broken: 'We spotted an owl on friday night.',
-        fixedSentence: 'We spotted an owl on Friday night.',
-        hint: 'Find the day of the week near the end!',
-        mistakes: [
-          capMistake('m1', 5, 'f', 'F', ['F', 'O', 'N', 'W'], 'capital letter for "Friday"')
-        ]
+        broken: 'On monday, we hiked the forest trail.',
+        fixedSentence: 'On Monday, we hiked the forest trail.',
+        hint: 'Days of the week like Monday start with a capital letter!',
+        mistakes: [cap('m1', 1, 'm', 'M', ['M', 'O', 'W', 'F'], 'capital letter for "Monday"')]
       },
       {
         id: 'l6q3',
         type: 'clickSelect',
         broken: 'my camp is near london woods',
         fixedSentence: 'My camp is near London woods.',
-        hint: 'Three clues here: capital "M" at the start, city "London", and a full stop (.)!',
+        hint: 'Three mistakes: "My", city "London", and the full stop (.)!',
         mistakes: [
-          capMistake('m1', 0, 'm', 'M', ['M', 'C', 'W', 'N'], 'capital "M" at the start'),
-          capMistake('m2', 4, 'l', 'L', ['L', 'C', 'W', 'M'], 'capital "L" for the city "London"'),
-          endPunctMistake('.', 'full stop (.) at the end')
+          cap('m1', 0, 'm', 'M', ['M', 'C', 'W', 'N'], 'capital "M" at the start'),
+          cap('m2', 4, 'l', 'L', ['L', 'C', 'W', 'M'], 'capital "L" for city "London"'),
+          endP('.', 'full stop (.) at the end')
         ]
       },
       {
         id: 'l6q4',
         type: 'clickSelect',
-        broken: 'leo and i followed the fireflies',
-        fixedSentence: 'Leo and I followed the fireflies.',
-        hint: 'Three mistakes: capital "L" for Leo, capital "I", and a full stop (.)!',
-        mistakes: [
-          capMistake('m1', 0, 'l', 'L', ['L', 'F', 'A', 'E'], 'capital "L" for the name "Leo"'),
-          capMistake('m2', 2, 'i', 'I', ['I', 'L', 'F', 'A'], 'capital letter for "I"'),
-          endPunctMistake('.', 'full stop (.) at the end')
-        ]
+        broken: 'My cousin lives in india.',
+        fixedSentence: 'My cousin lives in India.',
+        hint: 'Country names like India always start with a capital letter!',
+        mistakes: [cap('m1', 4, 'i', 'I', ['I', 'M', 'C', 'L'], 'capital letter for country "India"')]
       },
       {
         id: 'l6q5',
         type: 'clickSelect',
-        broken: 'every glowing mushroom hides a clue',
-        fixedSentence: 'Every glowing mushroom hides a clue.',
-        hint: 'Fix the capital "E" at the start AND the full stop (.) at the end!',
+        broken: 'We spotted an owl on friday night.',
+        fixedSentence: 'We spotted an owl on Friday night.',
+        hint: 'Spot the day of the week near the end!',
+        mistakes: [cap('m1', 5, 'f', 'F', ['F', 'O', 'N', 'W'], 'capital letter for "Friday"')]
+      },
+      {
+        id: 'l6q6',
+        type: 'clickSelect',
+        broken: 'leo and i followed the fireflies',
+        fixedSentence: 'Leo and I followed the fireflies.',
+        hint: 'Three mistakes: "Leo", "I", and the full stop (.)!',
         mistakes: [
-          capMistake('m1', 0, 'e', 'E', ['E', 'G', 'M', 'C'], 'capital "E" at the start'),
-          endPunctMistake('.', 'full stop (.) at the end')
+          cap('m1', 0, 'l', 'L', ['L', 'F', 'A', 'E'], 'capital "L" for "Leo"'),
+          cap('m2', 2, 'i', 'I', ['I', 'L', 'F', 'A'], 'capital letter for "I"'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      {
+        id: 'l6q7',
+        type: 'clickSelect',
+        broken: 'In july, mia visited tokyo.',
+        fixedSentence: 'In July, Mia visited Tokyo.',
+        hint: 'Three proper nouns here: month "July", name "Mia", and city "Tokyo"!',
+        mistakes: [
+          cap('m1', 1, 'j', 'J', ['J', 'I', 'V', 'M'], 'capital letter for month "July"'),
+          cap('m2', 2, 'm', 'M', ['M', 'J', 'T', 'I'], 'capital letter for name "Mia"'),
+          cap('m3', 4, 't', 'T', ['T', 'M', 'J', 'V'], 'capital letter for city "Tokyo"')
+        ]
+      },
+      {
+        id: 'l6q8',
+        type: 'clickSelect',
+        broken: 'my friend lives in nagpur',
+        fixedSentence: 'My friend lives in Nagpur.',
+        hint: 'Three mistakes: "My", city "Nagpur", and the full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 'm', 'M', ['M', 'F', 'L', 'N'], 'capital "M" at the start'),
+          cap('m2', 4, 'n', 'N', ['N', 'M', 'I', 'F'], 'capital "N" for city "Nagpur"'),
+          endP('.', 'full stop (.) at the end')
         ]
       }
     ]
@@ -527,175 +448,133 @@ export const LEVELS = [
   {
     id: 7,
     worldId: 2,
-    name: 'Firefly Drag Trail',
-    subtitle: 'Drag the exact ending mark (. ? or !) to light each lantern!',
+    name: 'Missing Punctuation',
+    subtitle: 'Drag the exact . ? or ! gem onto each enchanted forest trail!',
     gameplayType: 'dragDrop',
     gameplayLabel: 'Drag & Drop',
     iconEmoji: '✨',
     themeColor: '#059669',
     accentColor: '#38BDF8',
-    mascotIntro: 'Careful in the forest—some clues ask questions (?) and some shout (!). Drag the right mark!',
+    mascotIntro: 'Read the forest clue carefully—drag ., ?, or ! to the glowing stone!',
     questions: [
-      {
-        id: 'l7q1',
-        type: 'dragDrop',
-        broken: 'Can you see the glowing fireflies',
-        correctPunctuation: '?',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'Can you see the glowing fireflies?',
-        hint: 'It asks "Can you see...?"—drag the question mark (?)!'
-      },
-      {
-        id: 'l7q2',
-        type: 'dragDrop',
-        broken: 'The green frog jumps on a lily pad',
-        correctPunctuation: '.',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'The green frog jumps on a lily pad.',
-        hint: 'A calm telling sentence ends with a full stop (.).'
-      },
-      {
-        id: 'l7q3',
-        type: 'dragDrop',
-        broken: 'Whoa, that waterfall is sparkling',
-        correctPunctuation: '!',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'Whoa, that waterfall is sparkling!',
-        hint: '"Whoa" shows big amazement! Drag the exclamation mark (!).'
-      },
-      {
-        id: 'l7q4',
-        type: 'dragDrop',
-        broken: 'Where did the clever fox hide the map',
-        correctPunctuation: '?',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'Where did the clever fox hide the map?',
-        hint: '"Where" starts a mystery question. Pick (?)!'
-      },
-      {
-        id: 'l7q5',
-        type: 'dragDrop',
-        broken: 'Owls wake up when the moon shines',
-        correctPunctuation: '.',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'Owls wake up when the moon shines.',
-        hint: 'Just a calm forest fact—drag the full stop (.).'
-      }
+      ddQ('l7q1', 'Can you see the glowing fireflies', '?', 'It asks "Can you see...?"—drag (?).'),
+      ddQ('l7q2', 'The green frog jumps on a lily pad', '.', 'A calm telling sentence ends with (.).'),
+      ddQ('l7q3', 'Whoa, that waterfall is sparkling', '!', '"Whoa" shows big amazement—drag (!)!'),
+      ddQ('l7q4', 'Where did the clever fox hide the map', '?', '"Where" starts a mystery question—pick (?).'),
+      ddQ('l7q5', 'Owls wake up when the moon shines', '.', 'Just a peaceful forest fact—use (.).'),
+      ddQ('l7q6', 'Hooray, the secret bridge just appeared', '!', '"Hooray" is full of joy—drag (!)!'),
+      ddQ('l7q7', 'How many acorns did the squirrel collect', '?', '"How many..." asks a question—use (?).'),
+      ddQ('l7q8', 'Soft moss covers the ancient forest path', '.', 'A quiet forest description takes (.).')
     ]
   },
   {
     id: 8,
     worldId: 2,
-    name: 'Whispering Tree Quest',
-    subtitle: 'Read the forest riddles and pick . ? or !',
-    gameplayType: 'multipleChoice',
-    gameplayLabel: 'Choose Mark',
-    iconEmoji: '🦉',
+    name: 'Sentence Scramble',
+    subtitle: 'Arrange the jumbled words in the right order to build a sentence!',
+    gameplayType: 'scramble',
+    gameplayLabel: 'Arrange Words',
+    iconEmoji: '🧩',
     themeColor: '#0D9488',
     accentColor: '#FFD166',
-    mascotIntro: 'Listen to the Whispering Trees! Does the riddle ask (?), cheer (!), or tell (.)?',
+    mascotIntro: 'Tap the jumbled word tiles in the right order to rebuild each forest sentence!',
     questions: [
-      {
-        id: 'l8q1',
-        type: 'multipleChoice',
-        broken: 'Can penguins swim under the ice',
-        correctPunctuation: '?',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Can penguins swim under the ice?',
-        hint: 'This sentence asks a question about penguins!'
-      },
-      {
-        id: 'l8q2',
-        type: 'multipleChoice',
-        broken: 'Hooray, we found the hidden treasure',
-        correctPunctuation: '!',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Hooray, we found the hidden treasure!',
-        hint: '"Hooray" means excitement! Choose (!).'
-      },
-      {
-        id: 'l8q3',
-        type: 'multipleChoice',
-        broken: 'Why is the sky blue in the daytime',
-        correctPunctuation: '?',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Why is the sky blue in the daytime?',
-        hint: 'Sentences starting with "Why" ask questions (?).'
-      },
-      {
-        id: 'l8q4',
-        type: 'multipleChoice',
-        broken: 'Tiny acorns grow into tall oak trees',
-        correctPunctuation: '.',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Tiny acorns grow into tall oak trees.',
-        hint: 'It tells a peaceful nature fact—use (.).'
-      },
-      {
-        id: 'l8q5',
-        type: 'multipleChoice',
-        broken: 'Look out, a squirrel dropped a pinecone',
-        correctPunctuation: '!',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Look out, a squirrel dropped a pinecone!',
-        hint: '"Look out!" is a sudden warning—use (!).'
-      }
+      scrambleQ('l8q1', ['dog', 'The', 'runs', 'fast.'], 'The dog runs fast.', 'Start with the capital word "The" and end with "fast."!'),
+      scrambleQ('l8q2', ['owl', 'The', 'sleeps', 'all', 'day.'], 'The owl sleeps all day.', 'Who sleeps? "The owl sleeps..."'),
+      scrambleQ('l8q3', ['you', 'Are', 'ready', 'explore?', 'to'], 'Are you ready to explore?', 'Questions starting with "Are" come first!'),
+      scrambleQ('l8q4', ['is', 'glowing!', 'That', 'mushroom'], 'That mushroom is glowing!', 'Start with "That" and end with "glowing!"'),
+      scrambleQ('l8q5', ['love', 'I', 'forest', 'walks.'], 'I love forest walks.', 'Start with "I" and end with "walks."'),
+      scrambleQ('l8q6', ['Where', 'fox', 'did', 'the', 'hide?'], 'Where did the fox hide?', 'Question word "Where" goes first!'),
+      scrambleQ('l8q7', ['tall', 'grow', 'trees', 'Green', 'here.'], 'Green trees grow tall here.', 'Start with capital "Green"!'),
+      scrambleQ('l8q8', ['found', 'a', 'shiny', 'We', 'clue!'], 'We found a shiny clue!', 'Start with "We" and finish with "clue!"')
     ]
   },
   {
     id: 9,
     worldId: 2,
-    name: 'Owl Post Rewrite',
-    subtitle: 'Rewrite EVERY mistake: capitals, commas & ending marks!',
-    gameplayType: 'rewrite',
-    gameplayLabel: 'Rewrite Sentence',
-    iconEmoji: '📜',
+    name: 'Grammar Detective',
+    subtitle: 'Fix is/are, was/were, a/an & verb mistakes—plus capitals & endings!',
+    gameplayType: 'clickSelect',
+    gameplayLabel: 'Grammar Fix',
+    iconEmoji: '🔎',
     themeColor: '#16A34A',
     accentColor: '#FACC15',
-    mascotIntro: 'Rewrite the whole Owl Post note and fix EVERY mistake—capitals, commas, and ending marks!',
+    mascotIntro: 'Watch for grammar clues like is/are, a/an, and plural verbs—and don’t miss any capitals or endings!',
     questions: [
       {
         id: 'l9q1',
-        type: 'rewrite',
-        broken: 'what a beautiful flower',
-        displayAnswer: 'What a beautiful flower!',
-        hint: 'Capital "W" at the start and (!) at the end because it shows wonder!',
-        checks: [chkStartCap('What'), chkEndMark('!')]
+        type: 'clickSelect',
+        broken: 'She are reading a book.',
+        fixedSentence: 'She is reading a book.',
+        hint: 'We say "She is", not "She are"!',
+        mistakes: [wordFix('m1', 1, 'are', 'is', ['is', 'are', 'am', 'were'], 'verb grammar ("She is")')]
       },
       {
         id: 'l9q2',
-        type: 'rewrite',
-        broken: 'do you like chocolate ice cream',
-        displayAnswer: 'Do you like chocolate ice cream?',
-        hint: 'Start with capital "D" and end with a question mark (?)!',
-        checks: [chkStartCap('Do'), chkEndMark('?')]
+        type: 'clickSelect',
+        broken: 'I saw a owl in the tree.',
+        fixedSentence: 'I saw an owl in the tree.',
+        hint: '"owl" starts with a vowel sound—use "an" instead of "a"!',
+        mistakes: [wordFix('m1', 2, 'a', 'an', ['an', 'a', 'the', 'one'], 'article grammar ("an owl")')]
       },
       {
         id: 'l9q3',
-        type: 'rewrite',
-        broken: 'the friendly dragon sleeps in a cave',
-        displayAnswer: 'The friendly dragon sleeps in a cave.',
-        hint: 'Capital "T" and a calm full stop (.) at the end.',
-        checks: [chkStartCap('The'), chkEndMark('.')]
+        type: 'clickSelect',
+        broken: 'the frogs jumps in the pond',
+        fixedSentence: 'The frogs jump in the pond.',
+        hint: 'Three mistakes: capital "T", "frogs jump" (plural!), and a full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 't', 'T', ['T', 'F', 'P', 'J'], 'capital "T" at the start'),
+          wordFix('m2', 2, 'jumps', 'jump', ['jump', 'jumps', 'jumpeds', 'jumping'], 'verb grammar ("frogs jump")'),
+          endP('.', 'full stop (.) at the end')
+        ]
       },
       {
         id: 'l9q4',
-        type: 'rewrite',
-        broken: 'how high can a kangaroo jump',
-        displayAnswer: 'How high can a kangaroo jump?',
-        hint: '"How" starts with capital "H" and asks a question (?).',
-        checks: [chkStartCap('How'), chkEndMark('?')]
+        type: 'clickSelect',
+        broken: 'We was happy to find the trail.',
+        fixedSentence: 'We were happy to find the trail.',
+        hint: 'With "We", we use "were", not "was"!',
+        mistakes: [wordFix('m1', 1, 'was', 'were', ['were', 'was', 'is', 'am'], 'verb grammar ("We were")')]
       },
       {
         id: 'l9q5',
-        type: 'rewrite',
-        broken: 'wow that magic trick was amazing',
-        displayAnswer: 'Wow, that magic trick was amazing!',
-        hint: 'Three mistakes: capital "W" for Wow, a comma after "Wow," and (!) at the end!',
-        checks: [
-          chkStartCap('Wow'),
-          chkExactToken('comma-wow', 'Wow,', 'a comma after "Wow" ("Wow,")'),
-          chkEndMark('!')
+        type: 'clickSelect',
+        broken: 'he have a bright flashlight',
+        fixedSentence: 'He has a bright flashlight.',
+        hint: 'Three mistakes: capital "H", "He has", and a full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 'h', 'H', ['H', 'B', 'F', 'A'], 'capital "H" at the start'),
+          wordFix('m2', 1, 'have', 'has', ['has', 'have', 'are', 'had'], 'verb grammar ("He has")'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      {
+        id: 'l9q6',
+        type: 'clickSelect',
+        broken: 'Mia ate a apple for lunch.',
+        fixedSentence: 'Mia ate an apple for lunch.',
+        hint: '"apple" starts with a vowel sound—pick "an"!',
+        mistakes: [wordFix('m1', 2, 'a', 'an', ['an', 'a', 'two', 'some'], 'article grammar ("an apple")')]
+      },
+      {
+        id: 'l9q7',
+        type: 'clickSelect',
+        broken: 'They is climbing the tall hill.',
+        fixedSentence: 'They are climbing the tall hill.',
+        hint: 'With "They", use "are", not "is"!',
+        mistakes: [wordFix('m1', 1, 'is', 'are', ['are', 'is', 'am', 'was'], 'verb grammar ("They are")')]
+      },
+      {
+        id: 'l9q8',
+        type: 'clickSelect',
+        broken: 'there are two mouse in the barn',
+        fixedSentence: 'There are two mice in the barn.',
+        hint: 'Three mistakes: capital "T", plural "mice" (not "mouse"), and a full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 't', 'T', ['T', 'B', 'M', 'A'], 'capital "T" at the start'),
+          wordFix('m2', 3, 'mouse', 'mice', ['mice', 'mouse', 'mouses', 'mice’s'], 'plural grammar ("two mice")'),
+          endP('.', 'full stop (.) at the end')
         ]
       }
     ]
@@ -704,165 +583,185 @@ export const LEVELS = [
     id: 10,
     worldId: 2,
     isBoss: true,
-    name: 'Deep Forest Boss',
-    subtitle: 'BOSS CHALLENGE: Fix every single mistake across 7 enchanted clues!',
+    name: 'Multiple Mistake Challenge',
+    subtitle: 'WORLD 2 BOSS: Every clue hides 2–4 mistakes—catch them ALL!',
     gameplayType: 'mixed',
     gameplayLabel: 'Boss Challenge',
     iconEmoji: '🦊',
     themeColor: '#047857',
     accentColor: '#FFD166',
-    mascotIntro: 'Forest Boss Challenge! Check every word for capitals, commas, and ending marks!',
+    mascotIntro: 'World 2 Boss! Check every sentence carefully for multiple mistakes before moving on!',
     questions: [
       {
         id: 'l10q1',
         type: 'clickSelect',
-        broken: 'Last sunday, the river shimmered gold.',
-        fixedSentence: 'Last Sunday, the river shimmered gold.',
-        hint: 'Sunday is a day of the week—give it a capital S!',
+        broken: 'my friend zara found a secret map',
+        fixedSentence: 'My friend Zara found a secret map.',
+        hint: 'Three mistakes: "My", name "Zara", and the full stop (.)!',
         mistakes: [
-          capMistake('m1', 1, 's', 'S', ['S', 'L', 'R', 'G'], 'capital letter for "Sunday"')
+          cap('m1', 0, 'm', 'M', ['M', 'F', 'S', 'A'], 'capital "M" at the start'),
+          cap('m2', 2, 'z', 'Z', ['Z', 'M', 'F', 'S'], 'capital "Z" for "Zara"'),
+          endP('.', 'full stop (.) at the end')
         ]
       },
       {
         id: 'l10q2',
-        type: 'dragDrop',
-        broken: 'Why did the lanterns float into the sky',
-        correctPunctuation: '?',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'Why did the lanterns float into the sky?',
-        hint: '"Why" is asking a question—drag (?)!'
-      },
-      {
-        id: 'l10q3',
-        type: 'multipleChoice',
-        broken: 'A wise turtle guarded the wooden bridge',
-        correctPunctuation: '.',
-        options: ['.', '?', '!'],
-        fixedSentence: 'A wise turtle guarded the wooden bridge.',
-        hint: 'This is a story sentence telling what happened—pick (.).'
-      },
-      {
-        id: 'l10q4',
         type: 'rewrite',
         broken: 'can the little bear climb that tree',
         displayAnswer: 'Can the little bear climb that tree?',
-        hint: 'Start with capital "C" and finish with (?)!',
-        checks: [chkStartCap('Can'), chkEndMark('?')]
+        hint: 'Two mistakes: capital "C" and a question mark (?)!',
+        checks: [chkStartCap('Can'), chkEnd('?')]
       },
       {
-        id: 'l10q5',
+        id: 'l10q3',
         type: 'clickSelect',
-        broken: 'my friend zara found a secret map',
-        fixedSentence: 'My friend Zara found a secret map.',
-        hint: 'Three mistakes: capital "M" at the start, capital "Z" for Zara, and a full stop (.)!',
+        broken: 'last sunday, leo saw a eagle',
+        fixedSentence: 'Last Sunday, Leo saw an eagle.',
+        hint: 'Five mistakes: "Last", "Sunday,", "Leo", "an eagle", and the full stop (.)!',
         mistakes: [
-          capMistake('m1', 0, 'm', 'M', ['M', 'F', 'S', 'A'], 'capital "M" at the start'),
-          capMistake('m2', 2, 'z', 'Z', ['Z', 'M', 'F', 'S'], 'capital "Z" for the name "Zara"'),
-          endPunctMistake('.', 'full stop (.) at the end')
+          cap('m1', 0, 'l', 'L', ['L', 'S', 'E', 'A'], 'capital "L" at the start'),
+          cap('m2', 1, 's', 'S', ['S', 'L', 'E', 'R'], 'capital "S" for "Sunday"'),
+          cap('m3', 2, 'l', 'L', ['L', 'S', 'A', 'E'], 'capital "L" for "Leo"'),
+          wordFix('m4', 4, 'a', 'an', ['an', 'a', 'the', 'one'], 'grammar ("an eagle")'),
+          endP('.', 'full stop (.) at the end')
         ]
       },
+      scrambleQ('l10q4', ['river', 'shimmered', 'The', 'brightly.'], 'The river shimmered brightly.', 'Start with capital "The" and end with "brightly."!'),
       {
-        id: 'l10q6',
-        type: 'multipleChoice',
-        broken: 'Hooray, the secret bridge just appeared',
-        correctPunctuation: '!',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Hooray, the secret bridge just appeared!',
-        hint: '"Hooray" is bursting with excitement—pick (!).'
-      },
-      {
-        id: 'l10q7',
+        id: 'l10q5',
         type: 'rewrite',
         broken: 'look a golden key is in the nest',
         displayAnswer: 'Look, a golden key is in the nest!',
-        hint: 'Three mistakes: capital "L", a comma after "Look,", and (!) at the end!',
+        hint: 'Three mistakes: capital "L", comma after "Look,", and (!) at the end!',
+        checks: [chkStartCap('Look'), chkTok('comma-look', 'Look,', 'comma after "Look" ("Look,")'), chkEnd('!')]
+      },
+      ddQ('l10q6', 'Why did the lanterns float into the sky', '?', '"Why" asks a mystery question—drag (?).'),
+      {
+        id: 'l10q7',
+        type: 'rewrite',
+        broken: 'did sam visit paris on tuesday',
+        displayAnswer: 'Did Sam visit Paris on Tuesday?',
+        hint: 'Five mistakes: "Did", "Sam", "Paris", "Tuesday", and (?)!',
         checks: [
-          chkStartCap('Look'),
-          chkExactToken('comma-look', 'Look,', 'a comma after "Look" ("Look,")'),
-          chkEndMark('!')
+          chkStartCap('Did'),
+          chkTok('cap-sam', 'Sam', 'capital "S" for "Sam"'),
+          chkTok('cap-paris', 'Paris', 'capital "P" for city "Paris"'),
+          chkTok('cap-tue', 'Tuesday', 'capital "T" for "Tuesday"'),
+          chkEnd('?')
         ]
+      },
+      {
+        id: 'l10q8',
+        type: 'rewrite',
+        broken: 'maya and i are ready for adventure',
+        displayAnswer: 'Maya and I are ready for adventure.',
+        hint: 'Three mistakes: "Maya", "I", and a full stop (.) at the end!',
+        checks: [chkStartCap('Maya'), chkTok('cap-i', 'I', 'capital letter for "I"'), chkEnd('.')]
       }
     ]
   },
 
   // =========================================================
-  // WORLD 3: MASTER DETECTIVE CASTLE (Levels 11–15)
+  // WORLD 3 – GRAMMAR MASTERS (LEVELS 11–15)
   // =========================================================
   {
     id: 11,
     worldId: 3,
-    name: 'Royal Banner Caps',
-    subtitle: 'Spot names, cities, apostrophes & ending punctuation!',
+    name: 'Apostrophe Adventure',
+    subtitle: 'Fix contractions (don’t, can’t, it’s) & possessives (Sam’s)!',
     gameplayType: 'clickSelect',
     gameplayLabel: 'Click & Select',
-    iconEmoji: '🚩',
+    iconEmoji: '✍️',
     themeColor: '#6C4EFF',
     accentColor: '#FFD166',
-    mascotIntro: 'Welcome to Master Castle! Spot EVERY sneaky mistake—names, cities, apostrophes, and endings!',
+    mascotIntro: 'Welcome to the 3D Fantasy City! Spot missing apostrophes AND any missing capitals or endings!',
     questions: [
       {
         id: 'l11q1',
         type: 'clickSelect',
-        broken: 'Queen ruby wore a starry crown.',
-        fixedSentence: 'Queen Ruby wore a starry crown.',
-        hint: 'Ruby is the Queen’s name—give it a capital R!',
+        broken: 'we cant find the silver key',
+        fixedSentence: "We can't find the silver key.",
+        hint: 'Three mistakes: capital "W", apostrophe in "can\'t", and full stop (.)!',
         mistakes: [
-          capMistake('m1', 1, 'r', 'R', ['R', 'Q', 'S', 'C'], 'capital letter for the name "Ruby"')
+          cap('m1', 0, 'w', 'W', ['W', 'C', 'S', 'K'], 'capital "W" at the start'),
+          wordFix('m2', 1, 'cant', "can't", ["can't", 'cant', "ca'nt", "cant'"], "apostrophe in \"can't\""),
+          endP('.', 'full stop (.) at the end')
         ]
       },
       {
         id: 'l11q2',
         type: 'clickSelect',
-        broken: 'Next tuesday, the castle opens its gates.',
-        fixedSentence: 'Next Tuesday, the castle opens its gates.',
-        hint: 'Tuesday is a day of the week!',
+        broken: 'That is sams floating book.',
+        fixedSentence: "That is Sam's floating book.",
+        hint: 'The book belongs to Sam—add capital S and an apostrophe: "Sam\'s"!',
         mistakes: [
-          capMistake('m1', 1, 't', 'T', ['T', 'N', 'C', 'G'], 'capital letter for "Tuesday"')
+          wordFix('m1', 2, 'sams', "Sam's", ["Sam's", 'Sams', "sams'", "Sam's."], "capital & apostrophe in \"Sam's\"")
         ]
       },
       {
         id: 'l11q3',
         type: 'clickSelect',
-        broken: 'The knight and i explored the tower.',
-        fixedSentence: 'The knight and I explored the tower.',
-        hint: 'Always capitalize the standalone word "I"!',
+        broken: 'i dont know the secret code',
+        fixedSentence: "I don't know the secret code.",
+        hint: 'Three mistakes: capital "I", apostrophe in "don\'t", and full stop (.)!',
         mistakes: [
-          capMistake('m1', 3, 'i', 'I', ['I', 'K', 'T', 'E'], 'capital letter for "I"')
+          cap('m1', 0, 'i', 'I', ['I', 'D', 'K', 'C'], 'capital "I" at the start'),
+          wordFix('m2', 1, 'dont', "don't", ["don't", 'dont', "do'nt", "dont'"], "apostrophe in \"don't\""),
+          endP('.', 'full stop (.) at the end')
         ]
       },
       {
         id: 'l11q4',
         type: 'clickSelect',
-        broken: 'our parade marched through paris today',
-        fixedSentence: 'Our parade marched through Paris today.',
-        hint: 'Three mistakes: capital "O" at the start, city "Paris", and a full stop (.)!',
+        broken: 'Its raining outside right now.',
+        fixedSentence: "It's raining outside right now.",
+        hint: '"It is raining" shortens to "It\'s" with an apostrophe!',
         mistakes: [
-          capMistake('m1', 0, 'o', 'O', ['O', 'M', 'T', 'C'], 'capital "O" at the start'),
-          capMistake('m2', 4, 'p', 'P', ['P', 'O', 'M', 'T'], 'capital "P" for the city "Paris"'),
-          endPunctMistake('.', 'full stop (.) at the end')
+          wordFix('m1', 0, 'Its', "It's", ["It's", 'Its', "Its'", "I'ts"], "apostrophe in \"It's\"")
         ]
       },
       {
         id: 'l11q5',
         type: 'clickSelect',
-        broken: 'during winter, snowflakes dance outside',
-        fixedSentence: 'During winter, snowflakes dance outside.',
-        hint: 'Two mistakes: capital "D" at the start AND a full stop (.) at the end!',
+        broken: 'im excited to visit the library',
+        fixedSentence: "I'm excited to visit the library.",
+        hint: 'Two mistakes: "I\'m" (capital I + apostrophe) and the full stop (.)!',
         mistakes: [
-          capMistake('m1', 0, 'd', 'D', ['D', 'W', 'S', 'O'], 'capital "D" at the start'),
-          endPunctMistake('.', 'full stop (.) at the end')
+          wordFix('m1', 0, 'im', "I'm", ["I'm", "i'm", 'Im', "Im'"], "capital & apostrophe in \"I'm\""),
+          endP('.', 'full stop (.) at the end')
         ]
       },
       {
         id: 'l11q6',
         type: 'clickSelect',
-        broken: 'we cant find the silver key',
-        fixedSentence: "We can't find the silver key.",
-        hint: "Three mistakes: capital \"W\", apostrophe in \"can't\", and a full stop (.)!",
+        broken: 'My friend nora doesnt have a clue.',
+        fixedSentence: "My friend Nora doesn't have a clue.",
+        hint: 'Two mistakes: capital "N" for Nora and apostrophe in "doesn\'t"!',
         mistakes: [
-          capMistake('m1', 0, 'w', 'W', ['W', 'C', 'S', 'K'], 'capital "W" at the start'),
-          wordMistake('m2', 1, 'cant', "can't", ["can't", 'cant', "ca'nt", "cant'"], "apostrophe in \"can't\""),
-          endPunctMistake('.', 'full stop (.) at the end')
+          cap('m1', 2, 'n', 'N', ['N', 'M', 'F', 'C'], 'capital "N" for "Nora"'),
+          wordFix('m2', 3, 'doesnt', "doesn't", ["doesn't", 'doesnt', "does'nt", 'dont'], "apostrophe in \"doesn't\"")
+        ]
+      },
+      {
+        id: 'l11q7',
+        type: 'clickSelect',
+        broken: 'Mias backpack is full of stars.',
+        fixedSentence: "Mia's backpack is full of stars.",
+        hint: 'The backpack belongs to Mia—use "Mia\'s"!',
+        mistakes: [
+          wordFix('m1', 0, 'Mias', "Mia's", ["Mia's", 'Mias', "Mi'as", "Mias'"], "apostrophe in \"Mia's\"")
+        ]
+      },
+      {
+        id: 'l11q8',
+        type: 'clickSelect',
+        broken: 'they didnt open the puzzle box',
+        fixedSentence: "They didn't open the puzzle box.",
+        hint: 'Three mistakes: capital "T", apostrophe in "didn\'t", and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 't', 'T', ['T', 'D', 'O', 'P'], 'capital "T" at the start'),
+          wordFix('m2', 1, 'didnt', "didn't", ["didn't", 'didnt', "did'nt", "didn'ts"], "apostrophe in \"didn't\""),
+          endP('.', 'full stop (.) at the end')
         ]
       }
     ]
@@ -870,221 +769,184 @@ export const LEVELS = [
   {
     id: 12,
     worldId: 3,
-    name: 'Treasure Chest Drop',
-    subtitle: 'Unlock royal chests by dragging the exact punctuation gem!',
-    gameplayType: 'dragDrop',
-    gameplayLabel: 'Drag & Drop',
-    iconEmoji: '💎',
-    themeColor: '#8B5CF6',
-    accentColor: '#FDE047',
-    mascotIntro: 'Each treasure chest needs the right punctuation gem (. ? or !) to pop open!',
+    name: 'Comma Challenge',
+    subtitle: 'Place commas after greetings, list items & introductory words!',
+    gameplayType: 'clickSelect',
+    gameplayLabel: 'Comma Fix',
+    iconEmoji: '📝',
+    themeColor: '#0284C7',
+    accentColor: '#FFD166',
+    mascotIntro: 'Commas help sentences breathe! Fix EVERY missing comma, capital letter, and ending mark!',
     questions: [
       {
         id: 'l12q1',
-        type: 'dragDrop',
-        broken: 'Which staircase leads to the sky library',
-        correctPunctuation: '?',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'Which staircase leads to the sky library?',
-        hint: '"Which staircase..." is asking a question (?)!'
+        type: 'clickSelect',
+        broken: 'Yes I love reading mystery stories.',
+        fixedSentence: 'Yes, I love reading mystery stories.',
+        hint: 'Put a comma right after "Yes" -> "Yes,"!',
+        mistakes: [wordFix('m1', 0, 'Yes', 'Yes,', ['Yes,', 'Yes', 'Yes.', 'Yes!'], 'comma after "Yes"')]
       },
       {
         id: 'l12q2',
-        type: 'dragDrop',
-        broken: 'What a dazzling diamond necklace that is',
-        correctPunctuation: '!',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'What a dazzling diamond necklace that is!',
-        hint: '"What a dazzling..." shows big amazement—use (!)!'
+        type: 'clickSelect',
+        broken: 'wait i dropped my notebook',
+        fixedSentence: 'Wait, I dropped my notebook.',
+        hint: 'Four mistakes: "Wait," (capital + comma), capital "I", and full stop (.)!',
+        mistakes: [
+          wordFix('m1', 0, 'wait', 'Wait,', ['Wait,', 'Wait', 'wait,', 'Wait.'], 'capital & comma in "Wait,"'),
+          cap('m2', 1, 'i', 'I', ['I', 'W', 'D', 'N'], 'capital letter for "I"'),
+          endP('.', 'full stop (.) at the end')
+        ]
       },
       {
         id: 'l12q3',
-        type: 'dragDrop',
-        broken: 'The silver telescope points at Mars',
-        correctPunctuation: '.',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'The silver telescope points at Mars.',
-        hint: 'This tells us a cool fact—drag the full stop (.).'
+        type: 'clickSelect',
+        broken: 'We bought apples bananas and pears.',
+        fixedSentence: 'We bought apples, bananas, and pears.',
+        hint: 'Separate list items with commas: "apples," and "bananas,"!',
+        mistakes: [
+          wordFix('m1', 2, 'apples', 'apples,', ['apples,', 'apples', 'apples.', 'Apples,'], 'comma after "apples"'),
+          wordFix('m2', 3, 'bananas', 'bananas,', ['bananas,', 'bananas', 'bananas.', 'Bananas,'], 'comma after "bananas"')
+        ]
       },
       {
         id: 'l12q4',
-        type: 'dragDrop',
-        broken: 'Have you seen the sleeping castle cat',
-        correctPunctuation: '?',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'Have you seen the sleeping castle cat?',
-        hint: '"Have you seen..." asks a question (?).'
+        type: 'clickSelect',
+        broken: 'Well let us check the next clue.',
+        fixedSentence: 'Well, let us check the next clue.',
+        hint: 'Add a comma after the opening word "Well"!',
+        mistakes: [wordFix('m1', 0, 'Well', 'Well,', ['Well,', 'Well', 'Well.', 'Well?'], 'comma after "Well"')]
       },
       {
         id: 'l12q5',
-        type: 'dragDrop',
-        broken: 'Bravo, you solved the royal lock',
-        correctPunctuation: '!',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'Bravo, you solved the royal lock!',
-        hint: '"Bravo!" is a joyful cheer—drag (!).'
+        type: 'clickSelect',
+        broken: 'on monday we visited the planetarium',
+        fixedSentence: 'On Monday, we visited the planetarium.',
+        hint: 'Four mistakes: "On", "Monday," (capital + comma), and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 'o', 'O', ['O', 'M', 'W', 'P'], 'capital "O" at the start'),
+          wordFix('m2', 1, 'monday', 'Monday,', ['Monday,', 'Monday', 'monday,', 'Monday.'], 'capital & comma in "Monday,"'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      {
+        id: 'l12q6',
+        type: 'clickSelect',
+        broken: 'No I have not seen that key.',
+        fixedSentence: 'No, I have not seen that key.',
+        hint: 'Add a comma right after "No"!',
+        mistakes: [wordFix('m1', 0, 'No', 'No,', ['No,', 'No', 'No.', 'No!'], 'comma after "No"')]
+      },
+      {
+        id: 'l12q7',
+        type: 'clickSelect',
+        broken: 'I packed pens pencils and paper.',
+        fixedSentence: 'I packed pens, pencils, and paper.',
+        hint: 'Put commas after "pens," and "pencils," in the list!',
+        mistakes: [
+          wordFix('m1', 2, 'pens', 'pens,', ['pens,', 'pens', 'pens.', 'Pens,'], 'comma after "pens"'),
+          wordFix('m2', 3, 'pencils', 'pencils,', ['pencils,', 'pencils', 'pencils.', 'Pencils,'], 'comma after "pencils"')
+        ]
+      },
+      {
+        id: 'l12q8',
+        type: 'clickSelect',
+        broken: 'hello detective pip',
+        fixedSentence: 'Hello, Detective Pip!',
+        hint: 'Four mistakes: "Hello,", capital "Detective", capital "Pip", and (!) at the end!',
+        mistakes: [
+          wordFix('m1', 0, 'hello', 'Hello,', ['Hello,', 'Hello', 'hello,', 'Hello.'], 'capital & comma in "Hello,"'),
+          cap('m2', 1, 'd', 'D', ['D', 'H', 'P', 'A'], 'capital "D" for "Detective"'),
+          cap('m3', 2, 'p', 'P', ['P', 'D', 'H', 'E'], 'capital "P" for "Pip"'),
+          endP('!', 'exclamation mark (!) at the end')
+        ]
       }
     ]
   },
   {
     id: 13,
     worldId: 3,
-    name: 'Starlight Tower Choice',
-    subtitle: 'Choose the right ending mark for tricky castle clues!',
-    gameplayType: 'multipleChoice',
-    gameplayLabel: 'Choose Mark',
-    iconEmoji: '🌠',
-    themeColor: '#EC4899',
-    accentColor: '#FFD166',
-    mascotIntro: 'Read every word carefully in Starlight Tower—some clues are sneaky!',
+    name: 'Sentence Builder',
+    subtitle: 'Build longer Fantasy City sentences from jumbled word tiles!',
+    gameplayType: 'scramble',
+    gameplayLabel: 'Sentence Builder',
+    iconEmoji: '🧱',
+    themeColor: '#7C3AED',
+    accentColor: '#38BDF8',
+    mascotIntro: 'Tap the jumbled words in order to construct clear, proper Fantasy City sentences!',
     questions: [
-      {
-        id: 'l13q1',
-        type: 'multipleChoice',
-        broken: 'Could a friendly wizard live upstairs',
-        correctPunctuation: '?',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Could a friendly wizard live upstairs?',
-        hint: '"Could..." asks if something is possible. Pick (?)!'
-      },
-      {
-        id: 'l13q2',
-        type: 'multipleChoice',
-        broken: 'Starlight sparkles on the castle roof',
-        correctPunctuation: '.',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Starlight sparkles on the castle roof.',
-        hint: 'A calm, pretty description ends with a full stop (.).'
-      },
-      {
-        id: 'l13q3',
-        type: 'multipleChoice',
-        broken: 'Amazing, the books are floating in the air',
-        correctPunctuation: '!',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Amazing, the books are floating in the air!',
-        hint: '"Amazing" shows big surprise—pick (!).'
-      },
-      {
-        id: 'l13q4',
-        type: 'multipleChoice',
-        broken: 'When does the midnight clock chime',
-        correctPunctuation: '?',
-        options: ['.', '?', '!'],
-        fixedSentence: 'When does the midnight clock chime?',
-        hint: '"When" is a question word! Use (?).'
-      },
-      {
-        id: 'l13q5',
-        type: 'multipleChoice',
-        broken: 'Hurray, our lanterns lit the whole hall',
-        correctPunctuation: '!',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Hurray, our lanterns lit the whole hall!',
-        hint: '"Hurray" is a celebration—choose (!).'
-      }
+      scrambleQ('l13q1', ['books', 'Floating', 'above', 'glide', 'us.'], 'Floating books glide above us.', 'Capital "Floating" goes first, "us." goes last!'),
+      scrambleQ('l13q2', ['Sam', 'and', 'I', 'books.', 'read'], 'Sam and I read books.', '"Sam and I" is the subject!'),
+      scrambleQ('l13q3', ['library', 'does', 'open?', 'When', 'the'], 'When does the library open?', 'Question word "When" starts the sentence!'),
+      scrambleQ('l13q4', ['Yes,', 'solved', 'puzzle!', 'the', 'we'], 'Yes, we solved the puzzle!', 'Introductory "Yes," comes first!'),
+      scrambleQ('l13q5', ['lights', 'Purple', 'city', 'shine', 'tonight.'], 'Purple city lights shine tonight.', 'Start with "Purple city lights..."!'),
+      scrambleQ('l13q6', ['Mia', 'to', 'went', 'London', 'today.'], 'Mia went to London today.', 'Who went? "Mia went to..."'),
+      scrambleQ('l13q7', ['are', 'those', 'glowing?', 'cubes', 'Why'], 'Why are those cubes glowing?', 'Start with "Why are..."!'),
+      scrambleQ('l13q8', ['magic', 'What', 'a', 'city!', 'wonderful'], 'What a wonderful magic city!', 'Exclamation starts with "What a..."!')
     ]
   },
   {
     id: 14,
     worldId: 3,
-    name: 'Wizard Scroll Rewrite',
-    subtitle: 'Fix ALL mistakes: capitals, proper nouns, commas, apostrophes & grammar!',
-    gameplayType: 'rewrite',
-    gameplayLabel: 'Rewrite Sentence',
-    iconEmoji: '🪄',
-    themeColor: '#7C3AED',
-    accentColor: '#38BDF8',
-    mascotIntro: 'Master Wizard Scrolls! Every sentence has multiple mistakes—check capitals, names, cities, apostrophes, commas, and grammar!',
+    name: 'Mixed Grammar Mystery',
+    subtitle: 'Switch between all detective tools across 8 Fantasy City clues!',
+    gameplayType: 'mixed',
+    gameplayLabel: 'Mixed Mystery',
+    iconEmoji: '🔮',
+    themeColor: '#8B5CF6',
+    accentColor: '#FF85A1',
+    mascotIntro: 'Mixed Grammar Mystery! Use every skill—click, drag, choose, scramble, and rewrite!',
     questions: [
       {
         id: 'l14q1',
-        type: 'rewrite',
-        broken: 'did sam find the purple crystal',
-        displayAnswer: 'Did Sam find the purple crystal?',
-        hint: '3 mistakes: capital "D" for Did, capital "S" for Sam, and (?) at the end!',
-        checks: [
-          chkStartCap('Did'),
-          chkExactToken('cap-sam', 'Sam', 'capital letter for the name "Sam"'),
-          chkEndMark('?')
+        type: 'clickSelect',
+        broken: 'she doesnt like loud thunder',
+        fixedSentence: "She doesn't like loud thunder.",
+        hint: 'Three mistakes: capital "S", apostrophe in "doesn\'t", and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 's', 'S', ['S', 'D', 'L', 'T'], 'capital "S" at the start'),
+          wordFix('m2', 1, 'doesnt', "doesn't", ["doesn't", 'doesnt', "does'nt", 'dont'], "apostrophe in \"doesn't\""),
+          endP('.', 'full stop (.) at the end')
         ]
       },
-      {
-        id: 'l14q2',
-        type: 'rewrite',
-        broken: 'leo and i love starry nights',
-        displayAnswer: 'Leo and I love starry nights.',
-        hint: '3 mistakes: capital "L" for Leo, capital "I", and a full stop (.)!',
-        checks: [
-          chkStartCap('Leo'),
-          chkExactToken('cap-i', 'I', 'capital letter for "I"'),
-          chkEndMark('.')
-        ]
-      },
-      {
-        id: 'l14q3',
-        type: 'rewrite',
-        broken: 'my friend lives in nagpur',
-        displayAnswer: 'My friend lives in Nagpur.',
-        hint: '3 mistakes: capital "M" at the start, capital "N" for the city "Nagpur", and a full stop (.)!',
-        checks: [
-          chkStartCap('My'),
-          chkExactToken('cap-nagpur', 'Nagpur', 'capital letter for the city "Nagpur"'),
-          chkEndMark('.')
-        ]
-      },
-      {
-        id: 'l14q4',
-        type: 'rewrite',
-        broken: 'on sunday mia baked berry tarts',
-        displayAnswer: 'On Sunday, Mia baked berry tarts.',
-        hint: '5 mistakes: "On", "Sunday,", a comma after Sunday, "Mia", and a full stop (.)!',
-        checks: [
-          chkStartCap('On'),
-          chkExactToken('cap-sunday', 'Sunday,', 'capital letter for "Sunday"'),
-          chkExactToken('comma-sunday', 'Sunday,', 'comma after "Sunday" ("Sunday,")'),
-          chkExactToken('cap-mia', 'Mia', 'capital letter for the name "Mia"'),
-          chkEndMark('.')
-        ]
-      },
+      mcQ('l14q2', 'Amazing, the books are floating in the air', '!', '"Amazing" shows big surprise—pick (!)!'),
+      ddQ('l14q3', 'Which staircase leads to the sky library', '?', '"Which staircase..." asks a question—drag (?).'),
+      scrambleQ('l14q4', ['blue', 'sky', 'sparkles', 'The', 'brightly.'], 'The blue sky sparkles brightly.', 'Start with capital "The"!'),
       {
         id: 'l14q5',
         type: 'rewrite',
-        broken: 'where is detective pip hiding',
-        displayAnswer: 'Where is Detective Pip hiding?',
-        hint: '4 mistakes: "Where", "Detective", "Pip", and (?)!',
-        checks: [
-          chkStartCap('Where'),
-          chkExactToken('cap-det', 'Detective', 'capital letter for "Detective"'),
-          chkExactToken('cap-pip', 'Pip', 'capital letter for the name "Pip"'),
-          chkEndMark('?')
-        ]
+        broken: 'did sam find the purple crystal',
+        displayAnswer: 'Did Sam find the purple crystal?',
+        hint: 'Three mistakes: "Did", name "Sam", and (?)!',
+        checks: [chkStartCap('Did'), chkTok('cap-sam', 'Sam', 'capital "S" for "Sam"'), chkEnd('?')]
       },
       {
         id: 'l14q6',
-        type: 'rewrite',
-        broken: 'i dont see a apple in the basket',
-        displayAnswer: "I don't see an apple in the basket.",
-        hint: '4 mistakes: capital "I", apostrophe in "don\'t", grammar "an apple", and a full stop (.)!',
-        checks: [
-          chkStartCap('I'),
-          chkExactToken('apos-dont', "don't", 'apostrophe in "don\'t"'),
-          chkExactToken('gram-an', 'an', 'grammar ("an apple" instead of "a apple")'),
-          chkEndMark('.')
+        type: 'clickSelect',
+        broken: 'we saw a elephant and a giraffe',
+        fixedSentence: 'We saw an elephant and a giraffe.',
+        hint: 'Three mistakes: capital "W", grammar "an elephant", and a full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 'w', 'W', ['W', 'E', 'G', 'S'], 'capital "W" at the start'),
+          wordFix('m2', 2, 'a', 'an', ['an', 'a', 'the', 'one'], 'article grammar ("an elephant")'),
+          endP('.', 'full stop (.) at the end')
         ]
       },
       {
         id: 'l14q7',
         type: 'rewrite',
-        broken: 'she are reading a book about india',
-        displayAnswer: 'She is reading a book about India.',
-        hint: '4 mistakes: capital "She", grammar ("is" instead of "are"), country "India", and a full stop (.)!',
-        checks: [
-          chkStartCap('She'),
-          chkExactToken('gram-is', 'is', 'verb grammar ("She is" instead of "She are")'),
-          chkExactToken('cap-india', 'India', 'capital letter for the country "India"'),
-          chkEndMark('.')
-        ]
+        broken: 'wow that magic trick was amazing',
+        displayAnswer: 'Wow, that magic trick was amazing!',
+        hint: 'Three mistakes: "Wow", comma after "Wow,", and (!)!',
+        checks: [chkStartCap('Wow'), chkTok('c-wow', 'Wow,', 'comma after "Wow" ("Wow,")'), chkEnd('!')]
+      },
+      {
+        id: 'l14q8',
+        type: 'rewrite',
+        broken: 'leo and i love starry nights',
+        displayAnswer: 'Leo and I love starry nights.',
+        hint: 'Three mistakes: "Leo", "I", and full stop (.)!',
+        checks: [chkStartCap('Leo'), chkTok('cap-i', 'I', 'capital letter for "I"'), chkEnd('.')]
       }
     ]
   },
@@ -1092,118 +954,525 @@ export const LEVELS = [
     id: 15,
     worldId: 3,
     isBoss: true,
-    isFinalBoss: true,
-    name: 'Ultimate Mystery Boss',
-    subtitle: 'FINAL BOSS: Catch EVERY mistake across 10 grand castle mysteries!',
-    gameplayType: 'mixed',
-    gameplayLabel: 'Final Boss',
-    iconEmoji: '🏆',
-    themeColor: '#FF5E7E',
+    name: 'Advanced Sentence Correction',
+    subtitle: 'WORLD 3 BOSS: Rewrite all 8 multi-error sentences flawlessly!',
+    gameplayType: 'rewrite',
+    gameplayLabel: 'Boss Rewrite',
+    iconEmoji: '🪄',
+    themeColor: '#5B4BFF',
     accentColor: '#FFD166',
-    mascotIntro: 'THE FINAL BOSS! Every single mistake counts across these 10 Ultimate Castle Mysteries!',
+    mascotIntro: 'World 3 Boss! Rewrite every scroll cleanly—catch capitals, commas, apostrophes, grammar, and punctuation!',
     questions: [
       {
         id: 'l15q1',
-        type: 'clickSelect',
-        broken: 'the golden key opened the secret vault',
-        fixedSentence: 'The golden key opened the secret vault.',
-        hint: 'Case #1 has 2 mistakes: capital "T" at the start AND a full stop (.) at the end!',
-        mistakes: [
-          capMistake('m1', 0, 't', 'T', ['T', 'G', 'K', 'V'], 'capital "T" at the start'),
-          endPunctMistake('.', 'full stop (.) at the end')
-        ]
+        type: 'rewrite',
+        broken: 'what a beautiful flower',
+        displayAnswer: 'What a beautiful flower!',
+        hint: 'Two mistakes: capital "W" and exclamation mark (!)!',
+        checks: [chkStartCap('What'), chkEnd('!')]
       },
       {
         id: 'l15q2',
-        type: 'multipleChoice',
-        broken: 'Who left sparkling footprints on the rug',
-        correctPunctuation: '?',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Who left sparkling footprints on the rug?',
-        hint: 'Case #2: "Who" is a detective question word!'
+        type: 'rewrite',
+        broken: 'do you like chocolate ice cream',
+        displayAnswer: 'Do you like chocolate ice cream?',
+        hint: 'Two mistakes: capital "D" and question mark (?)!',
+        checks: [chkStartCap('Do'), chkEnd('?')]
       },
       {
         id: 'l15q3',
-        type: 'dragDrop',
-        broken: 'Detective Pip found a glowing clue',
-        correctPunctuation: '.',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'Detective Pip found a glowing clue.',
-        hint: 'Case #3: Drag the full stop (.) to finish this detective report.'
+        type: 'rewrite',
+        broken: 'on sunday mia baked berry tarts',
+        displayAnswer: 'On Sunday, Mia baked berry tarts.',
+        hint: 'Five mistakes: "On", "Sunday,", comma after Sunday, "Mia", and (.)!',
+        checks: [
+          chkStartCap('On'),
+          chkTok('c-sun', 'Sunday,', 'capital "S" and comma in "Sunday,"'),
+          chkTok('c-mia', 'Mia', 'capital "M" for "Mia"'),
+          chkEnd('.')
+        ]
       },
       {
         id: 'l15q4',
-        type: 'clickSelect',
-        broken: 'On wednesday, we unlocked the library.',
-        fixedSentence: 'On Wednesday, we unlocked the library.',
-        hint: 'Case #4: Days of the week like Wednesday always start with a capital!',
-        mistakes: [
-          capMistake('m1', 1, 'w', 'W', ['W', 'O', 'L', 'U'], 'capital letter for "Wednesday"')
+        type: 'rewrite',
+        broken: 'i dont see a apple in the basket',
+        displayAnswer: "I don't see an apple in the basket.",
+        hint: 'Four mistakes: "I", apostrophe in "don\'t", grammar "an apple", and (.)!',
+        checks: [
+          chkStartCap('I'),
+          chkTok('ap-dont', "don't", 'apostrophe in "don\'t"'),
+          chkTok('gr-an', 'an', 'grammar ("an apple")'),
+          chkEnd('.')
         ]
       },
       {
         id: 'l15q5',
-        type: 'multipleChoice',
-        broken: 'Look, the royal treasure chest is open',
-        correctPunctuation: '!',
-        options: ['.', '?', '!'],
-        fixedSentence: 'Look, the royal treasure chest is open!',
-        hint: 'Case #5: What an exciting discovery! Pick (!).'
+        type: 'rewrite',
+        broken: 'she are reading a book about india',
+        displayAnswer: 'She is reading a book about India.',
+        hint: 'Four mistakes: "She", grammar "is", country "India", and (.)!',
+        checks: [
+          chkStartCap('She'),
+          chkTok('gr-is', 'is', 'verb grammar ("She is")'),
+          chkTok('c-ind', 'India', 'capital "I" for country "India"'),
+          chkEnd('.')
+        ]
       },
       {
         id: 'l15q6',
         type: 'rewrite',
-        broken: 'did the clever fox hide the crown',
-        displayAnswer: 'Did the clever fox hide the crown?',
-        hint: 'Case #6 has 2 mistakes: capital "D" and a question mark (?)!',
-        checks: [chkStartCap('Did'), chkEndMark('?')]
+        broken: 'where is detective pip hiding',
+        displayAnswer: 'Where is Detective Pip hiding?',
+        hint: 'Four mistakes: "Where", "Detective", "Pip", and (?)!',
+        checks: [
+          chkStartCap('Where'),
+          chkTok('c-det', 'Detective', 'capital "D" for "Detective"'),
+          chkTok('c-pip', 'Pip', 'capital "P" for "Pip"'),
+          chkEnd('?')
+        ]
       },
       {
         id: 'l15q7',
-        type: 'dragDrop',
-        broken: 'Why did the castle clock stop at midnight',
-        correctPunctuation: '?',
-        options: ['.', '?', '!', ','],
-        fixedSentence: 'Why did the castle clock stop at midnight?',
-        hint: 'Case #7: It asks "Why..."—drag the question mark (?)!'
+        type: 'rewrite',
+        broken: 'yes i can solve this riddle',
+        displayAnswer: 'Yes, I can solve this riddle.',
+        hint: 'Four mistakes: "Yes", comma after "Yes,", capital "I", and (.)!',
+        checks: [
+          chkStartCap('Yes'),
+          chkTok('c-yes', 'Yes,', 'comma after "Yes" ("Yes,")'),
+          chkTok('c-i', 'I', 'capital letter for "I"'),
+          chkEnd('.')
+        ]
       },
       {
         id: 'l15q8',
+        type: 'rewrite',
+        broken: 'toms puppy cant reach the shelf',
+        displayAnswer: "Tom's puppy can't reach the shelf.",
+        hint: 'Four mistakes: "Tom\'s" (capital + apostrophe), "can\'t", and (.)!',
+        checks: [
+          chkStartCap("Tom's"),
+          chkTok('ap-toms', "Tom's", 'apostrophe in "Tom\'s"'),
+          chkTok('ap-cant', "can't", 'apostrophe in "can\'t"'),
+          chkEnd('.')
+        ]
+      }
+    ]
+  },
+
+  // =========================================================
+  // WORLD 4 – ULTIMATE DETECTIVES (LEVELS 16–20)
+  // =========================================================
+  {
+    id: 16,
+    worldId: 4,
+    name: 'Tricky Capitalisation',
+    subtitle: 'Catch capitals in titles, countries, holidays, languages & "I"!',
+    gameplayType: 'clickSelect',
+    gameplayLabel: 'Click & Select',
+    iconEmoji: '👑',
+    themeColor: '#6C4EFF',
+    accentColor: '#FFD166',
+    mascotIntro: 'Welcome to Detective Castle! Look sharp for tricky proper nouns—holidays, titles, countries, and languages!',
+    questions: [
+      {
+        id: 'l16q1',
+        type: 'clickSelect',
+        broken: 'Queen ruby wore a starry crown.',
+        fixedSentence: 'Queen Ruby wore a starry crown.',
+        hint: 'Ruby is the Queen’s name—give it a capital R!',
+        mistakes: [cap('m1', 1, 'r', 'R', ['R', 'Q', 'S', 'C'], 'capital letter for "Ruby"')]
+      },
+      {
+        id: 'l16q2',
+        type: 'clickSelect',
+        broken: 'our parade marched through paris today',
+        fixedSentence: 'Our parade marched through Paris today.',
+        hint: 'Three mistakes: "Our", city "Paris", and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 'o', 'O', ['O', 'M', 'T', 'C'], 'capital "O" at the start'),
+          cap('m2', 4, 'p', 'P', ['P', 'O', 'M', 'T'], 'capital "P" for city "Paris"'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      {
+        id: 'l16q3',
+        type: 'clickSelect',
+        broken: 'Next tuesday, dr. lee visits japan.',
+        fixedSentence: 'Next Tuesday, Dr. Lee visits Japan.',
+        hint: 'Four capitals here: "Tuesday", title "Dr.", name "Lee", and country "Japan"!',
+        mistakes: [
+          cap('m1', 1, 't', 'T', ['T', 'N', 'V', 'J'], 'capital "T" for "Tuesday"'),
+          cap('m2', 2, 'd', 'D', ['D', 'L', 'T', 'J'], 'capital "D" for title "Dr."'),
+          cap('m3', 3, 'l', 'L', ['L', 'D', 'V', 'J'], 'capital "L" for "Lee"'),
+          cap('m4', 5, 'j', 'J', ['J', 'L', 'T', 'D'], 'capital "J" for country "Japan"')
+        ]
+      },
+      {
+        id: 'l16q4',
+        type: 'clickSelect',
+        broken: 'We celebrate diwali in october.',
+        fixedSentence: 'We celebrate Diwali in October.',
+        hint: 'Both the festival "Diwali" and month "October" need capitals!',
+        mistakes: [
+          cap('m1', 2, 'd', 'D', ['D', 'W', 'C', 'O'], 'capital "D" for festival "Diwali"'),
+          cap('m2', 4, 'o', 'O', ['O', 'D', 'W', 'I'], 'capital "O" for month "October"')
+        ]
+      },
+      {
+        id: 'l16q5',
+        type: 'clickSelect',
+        broken: 'the knight and i speak english',
+        fixedSentence: 'The knight and I speak English.',
+        hint: 'Four mistakes: "The", "I", language "English", and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 't', 'T', ['T', 'K', 'S', 'E'], 'capital "T" at the start'),
+          cap('m2', 3, 'i', 'I', ['I', 'T', 'K', 'E'], 'capital letter for "I"'),
+          cap('m3', 5, 'e', 'E', ['E', 'I', 'T', 'S'], 'capital "E" for language "English"'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      {
+        id: 'l16q6',
+        type: 'clickSelect',
+        broken: 'during winter, snowflakes dance outside',
+        fixedSentence: 'During winter, snowflakes dance outside.',
+        hint: 'Two mistakes: "During" at the start and full stop (.) at the end!',
+        mistakes: [cap('m1', 0, 'd', 'D', ['D', 'W', 'S', 'O'], 'capital "D" at the start'), endP('.', 'full stop (.) at the end')]
+      },
+      {
+        id: 'l16q7',
+        type: 'clickSelect',
+        broken: 'uncle ben sailed across the pacific.',
+        fixedSentence: 'Uncle Ben sailed across the Pacific.',
+        hint: 'Three capitals: "Uncle", "Ben", and ocean name "Pacific"!',
+        mistakes: [
+          cap('m1', 0, 'u', 'U', ['U', 'B', 'P', 'S'], 'capital "U" at the start'),
+          cap('m2', 1, 'b', 'B', ['B', 'U', 'P', 'A'], 'capital "B" for "Ben"'),
+          cap('m3', 5, 'p', 'P', ['P', 'U', 'B', 'S'], 'capital "P" for "Pacific"')
+        ]
+      },
+      {
+        id: 'l16q8',
+        type: 'clickSelect',
+        broken: 'We saw mount everest in nepal.',
+        fixedSentence: 'We saw Mount Everest in Nepal.',
+        hint: 'Three capitals for places: "Mount", "Everest", and country "Nepal"!',
+        mistakes: [
+          cap('m1', 2, 'm', 'M', ['M', 'E', 'N', 'W'], 'capital "M" for "Mount"'),
+          cap('m2', 3, 'e', 'E', ['E', 'M', 'N', 'I'], 'capital "E" for "Everest"'),
+          cap('m3', 5, 'n', 'N', ['N', 'M', 'E', 'W'], 'capital "N" for country "Nepal"')
+        ]
+      }
+    ]
+  },
+  {
+    id: 17,
+    worldId: 4,
+    name: 'Punctuation Puzzle',
+    subtitle: 'Crack tricky royal castle clues by dragging the right mark!',
+    gameplayType: 'dragDrop',
+    gameplayLabel: 'Drag & Drop',
+    iconEmoji: '💎',
+    themeColor: '#EC4899',
+    accentColor: '#FFD166',
+    mascotIntro: 'Every treasure chest needs the exact right punctuation gem (. ? or !) to unlock!',
+    questions: [
+      ddQ('l17q1', 'What a dazzling diamond necklace that is', '!', '"What a dazzling..." shows big wonder—drag (!)!'),
+      ddQ('l17q2', 'The silver telescope points at Mars', '.', 'A cool castle astronomy fact ends with (.).'),
+      ddQ('l17q3', 'Have you seen the sleeping castle cat', '?', '"Have you seen..." asks a question—drag (?).'),
+      ddQ('l17q4', 'Bravo, you solved the royal lock', '!', '"Bravo" is a joyful cheer—drag (!)!'),
+      ddQ('l17q5', 'Could a friendly wizard live upstairs', '?', '"Could..." asks if something is true—use (?).'),
+      ddQ('l17q6', 'Starlight sparkles gently on the castle roof', '.', 'A calm poetic sentence ends with (.).'),
+      ddQ('l17q7', 'When does the midnight clock chime', '?', '"When" asks for a time—drag (?).'),
+      ddQ('l17q8', 'Hurray, our lanterns lit the whole hall', '!', '"Hurray" is a celebration—drag (!)!')
+    ]
+  },
+  {
+    id: 18,
+    worldId: 4,
+    name: 'Find All Mistakes',
+    subtitle: 'Eagle-eye mode: spot 3 to 5 mistakes hidden inside every sentence!',
+    gameplayType: 'clickSelect',
+    gameplayLabel: 'Find All Mistakes',
+    iconEmoji: '🦅',
+    themeColor: '#F59E0B',
+    accentColor: '#38BDF8',
+    mascotIntro: 'Find All Mistakes! Every sentence here hides 3 to 5 errors—spot every single one!',
+    questions: [
+      {
+        id: 'l18q1',
+        type: 'clickSelect',
+        broken: 'my cousin tara lives in mumbai',
+        fixedSentence: 'My cousin Tara lives in Mumbai.',
+        hint: 'Four mistakes: "My", "Tara", city "Mumbai", and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 'm', 'M', ['M', 'T', 'C', 'L'], 'capital "M" at the start'),
+          cap('m2', 2, 't', 'T', ['T', 'M', 'C', 'L'], 'capital "T" for "Tara"'),
+          cap('m3', 5, 'm', 'M', ['M', 'T', 'I', 'C'], 'capital "M" for city "Mumbai"'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      {
+        id: 'l18q2',
+        type: 'clickSelect',
+        broken: 'wait i cant find my pen',
+        fixedSentence: "Wait, I can't find my pen.",
+        hint: 'Four mistakes: "Wait,", capital "I", apostrophe in "can\'t", and full stop (.)!',
+        mistakes: [
+          wordFix('m1', 0, 'wait', 'Wait,', ['Wait,', 'Wait', 'wait,', 'Wait.'], 'capital & comma in "Wait,"'),
+          cap('m2', 1, 'i', 'I', ['I', 'W', 'F', 'P'], 'capital letter for "I"'),
+          wordFix('m3', 2, 'cant', "can't", ["can't", 'cant', "ca'nt", "cant'"], "apostrophe in \"can't\""),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      {
+        id: 'l18q3',
+        type: 'clickSelect',
+        broken: 'she have a orange kite',
+        fixedSentence: 'She has an orange kite.',
+        hint: 'Four mistakes: "She", "has", "an orange", and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 's', 'S', ['S', 'H', 'O', 'K'], 'capital "S" at the start'),
+          wordFix('m2', 1, 'have', 'has', ['has', 'have', 'are', 'is'], 'verb grammar ("She has")'),
+          wordFix('m3', 2, 'a', 'an', ['an', 'a', 'the', 'one'], 'article grammar ("an orange")'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      {
+        id: 'l18q4',
+        type: 'clickSelect',
+        broken: 'on friday ali visited delhi',
+        fixedSentence: 'On Friday, Ali visited Delhi.',
+        hint: 'Five mistakes: "On", "Friday,", "Ali", city "Delhi", and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 'o', 'O', ['O', 'F', 'A', 'D'], 'capital "O" at the start'),
+          wordFix('m2', 1, 'friday', 'Friday,', ['Friday,', 'Friday', 'friday,', 'Friday.'], 'capital & comma in "Friday,"'),
+          cap('m3', 2, 'a', 'A', ['A', 'O', 'F', 'D'], 'capital "A" for "Ali"'),
+          cap('m4', 4, 'd', 'D', ['D', 'A', 'F', 'O'], 'capital "D" for city "Delhi"'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      {
+        id: 'l18q5',
+        type: 'clickSelect',
+        broken: 'they was eating grapes pears and plums',
+        fixedSentence: 'They were eating grapes, pears, and plums.',
+        hint: 'Five mistakes: "They", "were", commas after "grapes," and "pears,", and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 't', 'T', ['T', 'W', 'G', 'P'], 'capital "T" at the start'),
+          wordFix('m2', 1, 'was', 'were', ['were', 'was', 'is', 'am'], 'verb grammar ("They were")'),
+          wordFix('m3', 3, 'grapes', 'grapes,', ['grapes,', 'grapes', 'grapes.', 'Grapes,'], 'comma after "grapes"'),
+          wordFix('m4', 4, 'pears', 'pears,', ['pears,', 'pears', 'pears.', 'Pears,'], 'comma after "pears"'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      {
+        id: 'l18q6',
+        type: 'clickSelect',
+        broken: 'hooray sam and i won',
+        fixedSentence: 'Hooray, Sam and I won!',
+        hint: 'Five mistakes: "Hooray,", "Sam", "I", and exclamation mark (!)!',
+        mistakes: [
+          wordFix('m1', 0, 'hooray', 'Hooray,', ['Hooray,', 'Hooray', 'hooray,', 'Hooray!'], 'capital & comma in "Hooray,"'),
+          cap('m2', 1, 's', 'S', ['S', 'H', 'W', 'A'], 'capital "S" for "Sam"'),
+          cap('m3', 3, 'i', 'I', ['I', 'S', 'H', 'W'], 'capital letter for "I"'),
+          endP('!', 'exclamation mark (!) at the end')
+        ]
+      },
+      {
+        id: 'l18q7',
         type: 'clickSelect',
         broken: 'my friend nora doesnt know the riddle',
         fixedSentence: "My friend Nora doesn't know the riddle.",
-        hint: 'Case #8 has 4 mistakes: "My", "Nora", apostrophe in "doesn\'t", and the full stop (.)!',
+        hint: 'Four mistakes: "My", "Nora", apostrophe in "doesn\'t", and full stop (.)!',
         mistakes: [
-          capMistake('m1', 0, 'm', 'M', ['M', 'F', 'N', 'R'], 'capital "M" at the start'),
-          capMistake('m2', 2, 'n', 'N', ['N', 'M', 'C', 'R'], 'capital "N" for the name "Nora"'),
-          wordMistake('m3', 3, 'doesnt', "doesn't", ["doesn't", 'doesnt', "does'nt", 'dont'], "apostrophe in \"doesn't\""),
-          endPunctMistake('.', 'full stop (.) at the end')
+          cap('m1', 0, 'm', 'M', ['M', 'F', 'N', 'R'], 'capital "M" at the start'),
+          cap('m2', 2, 'n', 'N', ['N', 'M', 'C', 'R'], 'capital "N" for "Nora"'),
+          wordFix('m3', 3, 'doesnt', "doesn't", ["doesn't", 'doesnt', "does'nt", 'dont'], "apostrophe in \"doesn't\""),
+          endP('.', 'full stop (.) at the end')
         ]
       },
       {
-        id: 'l15q9',
+        id: 'l18q8',
+        type: 'clickSelect',
+        broken: 'yes ben and i live in chennai',
+        fixedSentence: 'Yes, Ben and I live in Chennai.',
+        hint: 'Five mistakes: "Yes,", "Ben", "I", city "Chennai", and full stop (.)!',
+        mistakes: [
+          wordFix('m1', 0, 'yes', 'Yes,', ['Yes,', 'Yes', 'yes,', 'Yes.'], 'capital & comma in "Yes,"'),
+          cap('m2', 1, 'b', 'B', ['B', 'Y', 'C', 'L'], 'capital "B" for "Ben"'),
+          cap('m3', 3, 'i', 'I', ['I', 'B', 'Y', 'C'], 'capital letter for "I"'),
+          cap('m4', 6, 'c', 'C', ['C', 'B', 'I', 'Y'], 'capital "C" for city "Chennai"'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      }
+    ]
+  },
+  {
+    id: 19,
+    worldId: 4,
+    name: 'Ultimate Sentence Challenge',
+    subtitle: 'Type the complete corrected sentence—fix EVERY single error!',
+    gameplayType: 'rewrite',
+    gameplayLabel: 'Ultimate Rewrite',
+    iconEmoji: '⚡',
+    themeColor: '#7C3AED',
+    accentColor: '#FFD166',
+    mascotIntro: 'Level 19! Type out each fixed sentence cleanly—no mistake gets past a Master Detective!',
+    questions: [
+      {
+        id: 'l19q1',
+        type: 'rewrite',
+        broken: 'did the clever fox hide the crown',
+        displayAnswer: 'Did the clever fox hide the crown?',
+        hint: 'Two mistakes: capital "D" and question mark (?)!',
+        checks: [chkStartCap('Did'), chkEnd('?')]
+      },
+      {
+        id: 'l19q2',
         type: 'rewrite',
         broken: 'hurray we cracked the secret code',
         displayAnswer: 'Hurray, we cracked the secret code!',
-        hint: 'Case #9 has 3 mistakes: capital "H", a comma after "Hurray,", and (!) at the end!',
+        hint: 'Three mistakes: "Hurray", comma after "Hurray,", and (!)!',
+        checks: [chkStartCap('Hurray'), chkTok('c-hur', 'Hurray,', 'comma after "Hurray" ("Hurray,")'), chkEnd('!')]
+      },
+      {
+        id: 'l19q3',
+        type: 'rewrite',
+        broken: 'my uncle lives in pune',
+        displayAnswer: 'My uncle lives in Pune.',
+        hint: 'Three mistakes: "My", city "Pune", and full stop (.)!',
+        checks: [chkStartCap('My'), chkTok('c-pune', 'Pune', 'capital "P" for city "Pune"'), chkEnd('.')]
+      },
+      {
+        id: 'l19q4',
+        type: 'rewrite',
+        broken: 'it is riyas birthday on saturday',
+        displayAnswer: "It is Riya's birthday on Saturday.",
+        hint: 'Four mistakes: "It", "Riya\'s" (capital + apostrophe), "Saturday", and (.)!',
         checks: [
-          chkStartCap('Hurray'),
-          chkExactToken('comma-hurray', 'Hurray,', 'comma after "Hurray" ("Hurray,")'),
-          chkEndMark('!')
+          chkStartCap('It'),
+          chkTok('ap-riya', "Riya's", 'capital & apostrophe in "Riya\'s"'),
+          chkTok('c-sat', 'Saturday', 'capital "S" for "Saturday"'),
+          chkEnd('.')
         ]
       },
       {
-        id: 'l15q10',
+        id: 'l19q5',
+        type: 'rewrite',
+        broken: 'can emma and i visit jaipur',
+        displayAnswer: 'Can Emma and I visit Jaipur?',
+        hint: 'Five mistakes: "Can", "Emma", "I", city "Jaipur", and (?)!',
+        checks: [
+          chkStartCap('Can'),
+          chkTok('c-emma', 'Emma', 'capital "E" for "Emma"'),
+          chkTok('c-i', 'I', 'capital letter for "I"'),
+          chkTok('c-jai', 'Jaipur', 'capital "J" for city "Jaipur"'),
+          chkEnd('?')
+        ]
+      },
+      {
+        id: 'l19q6',
+        type: 'rewrite',
+        broken: 'well he dont like a sour lemon',
+        displayAnswer: "Well, he doesn't like a sour lemon.",
+        hint: 'Four mistakes: "Well", comma after "Well,", grammar "doesn\'t", and (.)!',
+        checks: [
+          chkStartCap('Well'),
+          chkTok('c-well', 'Well,', 'comma after "Well" ("Well,")'),
+          chkTok('gr-doesnt', "doesn't", 'grammar & apostrophe ("he doesn\'t")'),
+          chkEnd('.')
+        ]
+      },
+      {
+        id: 'l19q7',
+        type: 'rewrite',
+        broken: 'they are buying eggs milk and bread',
+        displayAnswer: 'They are buying eggs, milk, and bread.',
+        hint: 'Four mistakes: "They", commas after "eggs," and "milk,", and (.)!',
+        checks: [
+          chkStartCap('They'),
+          chkTok('c-eggs', 'eggs,', 'comma after "eggs"'),
+          chkTok('c-milk', 'milk,', 'comma after "milk"'),
+          chkEnd('.')
+        ]
+      },
+      {
+        id: 'l19q8',
+        type: 'rewrite',
+        broken: 'oh no the treasure chest is empty',
+        displayAnswer: 'Oh no, the treasure chest is empty!',
+        hint: 'Three mistakes: "Oh", comma after "Oh no,", and (!)!',
+        checks: [chkStartCap('Oh'), chkTok('c-no', 'no,', 'comma after "Oh no" ("Oh no,")'), chkEnd('!')]
+      }
+    ]
+  },
+  {
+    id: 20,
+    worldId: 4,
+    isBoss: true,
+    isFinalBoss: true,
+    name: 'GRAND SENTENCE DETECTIVE CHALLENGE',
+    subtitle: 'FINAL BOSS: 10 grand cases across EVERY gameplay style to win the Golden Trophy!',
+    gameplayType: 'mixed',
+    gameplayLabel: 'Grand Challenge',
+    iconEmoji: '🏆',
+    themeColor: '#FF5E7E',
+    accentColor: '#FFD166',
+    mascotIntro: 'THIS IS IT—Level 20, the GRAND SENTENCE DETECTIVE CHALLENGE! Solve all 10 cases to earn the Grand Trophy!',
+    questions: [
+      {
+        id: 'l20q1',
+        type: 'clickSelect',
+        broken: 'the golden key opened the secret vault',
+        fixedSentence: 'The golden key opened the secret vault.',
+        hint: 'Case #1 has 2 mistakes: capital "T" and full stop (.)!',
+        mistakes: [cap('m1', 0, 't', 'T', ['T', 'G', 'K', 'V'], 'capital "T" at the start'), endP('.', 'full stop (.) at the end')]
+      },
+      mcQ('l20q2', 'Who left sparkling footprints on the rug', '?', 'Case #2: "Who" is a detective question word!'),
+      ddQ('l20q3', 'Detective Pip found a glowing clue', '.', 'Case #3: Drag the full stop (.) to finish this report.'),
+      scrambleQ('l20q4', ['crown', 'shines', 'The', 'castle.', 'in', 'the'], 'The crown shines in the castle.', 'Case #4: Start with "The crown..."!'),
+      {
+        id: 'l20q5',
+        type: 'clickSelect',
+        broken: 'on wednesday we unlocked the library',
+        fixedSentence: 'On Wednesday, we unlocked the library.',
+        hint: 'Case #5 has 4 mistakes: "On", "Wednesday," (capital + comma), and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 'o', 'O', ['O', 'W', 'L', 'U'], 'capital "O" at the start'),
+          wordFix('m2', 1, 'wednesday', 'Wednesday,', ['Wednesday,', 'Wednesday', 'wednesday,', 'Wednesday.'], 'capital & comma in "Wednesday,"'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      mcQ('l20q6', 'Look, the royal treasure chest is open', '!', 'Case #6: What an exciting discovery—pick (!)!'),
+      {
+        id: 'l20q7',
+        type: 'clickSelect',
+        broken: 'i cant wait to see an elephant in goa',
+        fixedSentence: "I can't wait to see an elephant in Goa.",
+        hint: 'Case #7 has 4 mistakes: "I", "can\'t", city/state "Goa", and full stop (.)!',
+        mistakes: [
+          cap('m1', 0, 'i', 'I', ['I', 'C', 'W', 'G'], 'capital "I" at the start'),
+          wordFix('m2', 1, 'cant', "can't", ["can't", 'cant', "ca'nt", "cant'"], "apostrophe in \"can't\""),
+          cap('m3', 8, 'g', 'G', ['G', 'E', 'I', 'W'], 'capital "G" for "Goa"'),
+          endP('.', 'full stop (.) at the end')
+        ]
+      },
+      ddQ('l20q8', 'Why did the castle clock stop at midnight', '?', 'Case #8: It asks "Why..."—drag (?)!'),
+      scrambleQ('l20q9', ['solved', 'riddle!', 'clever', 'the', 'detective', 'The'], 'The clever detective solved the riddle!', 'Case #9: Start with "The clever detective..."!'),
+      {
+        id: 'l20q10',
         type: 'rewrite',
         broken: 'hooray emma and i solved every mystery',
         displayAnswer: 'Hooray, Emma and I solved every mystery!',
         hint: 'Final Case #10 has 5 mistakes: "Hooray", comma after "Hooray,", "Emma", "I", and (!)!',
         checks: [
           chkStartCap('Hooray'),
-          chkExactToken('comma-hooray', 'Hooray,', 'comma after "Hooray" ("Hooray,")'),
-          chkExactToken('cap-emma', 'Emma', 'capital letter for the name "Emma"'),
-          chkExactToken('cap-i', 'I', 'capital letter for "I"'),
-          chkEndMark('!')
+          chkTok('c-hooray', 'Hooray,', 'comma after "Hooray" ("Hooray,")'),
+          chkTok('c-emma', 'Emma', 'capital "E" for "Emma"'),
+          chkTok('c-i', 'I', 'capital letter for "I"'),
+          chkEnd('!')
         ]
       }
     ]

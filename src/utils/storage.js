@@ -1,6 +1,6 @@
-const STORAGE_KEY = 'sentence_fixer_save_v2';
-export const TOTAL_LEVELS = 15;
-export const MAX_TOTAL_STARS = TOTAL_LEVELS * 3; // 45
+const STORAGE_KEY = 'sentence_fixer_save_v3';
+export const TOTAL_LEVELS = 20;
+export const MAX_TOTAL_STARS = TOTAL_LEVELS * 3; // 60
 
 function buildEmptyMap() {
   const obj = {};
@@ -11,13 +11,12 @@ function buildEmptyMap() {
 }
 
 const DEFAULT_STATE = {
-  unlockedLevel: 1,
+  unlockedLevel: TOTAL_LEVELS,
   completedLevels: [],
   stars: buildEmptyMap(),
   bestScores: buildEmptyMap(),
   settings: {
-    soundOn: true,
-    musicOn: true
+    soundOn: true
   }
 };
 
@@ -31,11 +30,13 @@ export function loadProgress() {
     if (!raw) return cloneDefault();
     const parsed = JSON.parse(raw);
     return {
-      unlockedLevel: Math.min(TOTAL_LEVELS, Math.max(1, Number(parsed.unlockedLevel) || 1)),
+      unlockedLevel: TOTAL_LEVELS, // All 20 levels unlocked from the beginning
       completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
       stars: { ...buildEmptyMap(), ...(parsed.stars || {}) },
       bestScores: { ...buildEmptyMap(), ...(parsed.bestScores || {}) },
-      settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
+      settings: {
+        soundOn: parsed.settings?.soundOn !== undefined ? Boolean(parsed.settings.soundOn) : true
+      }
     };
   } catch {
     return cloneDefault();
@@ -54,24 +55,16 @@ export function recordLevelCompletion(levelId, earnedStars, levelScore) {
   const state = loadProgress();
   const prevStars = state.stars[levelId] || 0;
   const prevBest = state.bestScores[levelId] || 0;
-  const wasUnlocked = state.unlockedLevel;
 
   if (!state.completedLevels.includes(levelId)) {
     state.completedLevels.push(levelId);
   }
   state.stars[levelId] = Math.max(prevStars, earnedStars);
   state.bestScores[levelId] = Math.max(prevBest, levelScore);
-
-  let unlockedNew = null;
-  if (levelId < TOTAL_LEVELS && state.unlockedLevel <= levelId) {
-    state.unlockedLevel = levelId + 1;
-    if (state.unlockedLevel > wasUnlocked) {
-      unlockedNew = state.unlockedLevel;
-    }
-  }
+  state.unlockedLevel = TOTAL_LEVELS;
 
   saveProgress(state);
-  return { state, unlockedNew };
+  return { state };
 }
 
 export function updateSettings(partial) {
@@ -98,9 +91,9 @@ export function getTotalScore(state) {
 }
 
 export function getDetectiveRank(totalStars) {
-  if (totalStars >= 40) return 'Master Sentence Detective';
-  if (totalStars >= 28) return 'Castle Knight Sleuth';
-  if (totalStars >= 15) return 'Forest Mystery Explorer';
-  if (totalStars >= 5) return 'Village Junior Detective';
-  return 'Rookie Sleuth';
+  if (totalStars >= 52) return 'Grand Sentence Master';
+  if (totalStars >= 38) return 'Ultimate Castle Sleuth';
+  if (totalStars >= 24) return 'Grammar Master';
+  if (totalStars >= 10) return 'Sentence Explorer';
+  return 'Beginner Detective';
 }

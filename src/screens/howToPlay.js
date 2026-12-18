@@ -39,9 +39,9 @@ const STEPS = [
     num: 5,
     icon: '⭐',
     color: '#F59E0B',
-    title: 'Earn stars & unlock levels',
-    desc: 'Collect up to 3 stars per stage to unlock all 5 worlds!',
-    example: '⭐⭐⭐ Level Unlocked!'
+    title: 'Earn stars across 4 worlds',
+    desc: 'Collect up to 3 stars in every level across all 20 stages!',
+    example: '⭐⭐⭐ 60 Stars Total!'
   }
 ];
 

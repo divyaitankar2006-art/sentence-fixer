@@ -857,6 +857,19 @@
   margin-top: 2px;
 }
 
+.node-best-score {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fef9c3;
+  border: 1.5px solid #eab308;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #854d0e;
+}
+
 .map-bottom-actions {
   display: flex;
   justify-content: center;
@@ -1608,6 +1621,86 @@
   color: var(--ink);
   padding: 9px 20px;
   box-shadow: 0 4px 0 var(--sunny-dark);
+}
+
+/* Mode 5: Arrange Jumbled Words */
+.scramble-answer-zone {
+  width: 100%;
+  min-height: 82px;
+  background: #f8f5ff;
+  border: 3.5px dashed var(--lvl-theme);
+  border-radius: 24px;
+  padding: 16px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.scramble-answer-zone.is-solved {
+  background: #dcfce7;
+  border-style: solid;
+  border-color: #16a34a;
+}
+
+.scramble-placeholder {
+  font-weight: 800;
+  color: var(--ink-soft);
+  opacity: 0.75;
+}
+
+.scramble-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.scramble-tile {
+  padding: 11px 18px;
+  border-radius: 18px;
+  border: 3px solid var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+}
+
+.scramble-tile.is-bank {
+  background: linear-gradient(180deg, #ffffff 0%, #fff3c4 100%);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--sunny-dark);
+}
+
+.scramble-tile.is-bank:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.scramble-tile.is-bank.is-used {
+  opacity: 0.26;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+
+.scramble-tile.is-placed {
+  background: linear-gradient(180deg, #e0f7ff 0%, #bae6fd 100%);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--sky-dark);
+  animation: popIn 0.2s ease;
+}
+
+.scramble-answer-zone.is-solved .scramble-tile.is-placed {
+  background: #86efac;
+  box-shadow: 0 4px 0 #15803d;
+}
+
+.scramble-controls-row {
+  display: flex;
+  justify-content: center;
 }
 
 /* Feedback Banner */

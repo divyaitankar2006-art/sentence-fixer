@@ -49,6 +49,28 @@ function setupAudioUnlock() {
   window.addEventListener('keydown', unlock, { passive: true });
 }
 
+function setup3DParallax() {
+  let rafId = null;
+  let targetX = 0;
+  let targetY = 0;
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      targetX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      targetY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      if (!rafId) {
+        rafId = requestAnimationFrame(() => {
+          document.documentElement.style.setProperty('--px', targetX.toFixed(3));
+          document.documentElement.style.setProperty('--py', targetY.toFixed(3));
+          rafId = null;
+        });
+      }
+    },
+    { passive: true }
+  );
+}
+
 function createApp() {
   const appRoot = document.getElementById('app');
 
@@ -87,6 +109,7 @@ function createApp() {
 
   populateFloatingDecor();
   setupAudioUnlock();
+  setup3DParallax();
   navigate('home');
 }
 

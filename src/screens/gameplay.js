@@ -25,6 +25,8 @@ function getLevelModeLabel(type) {
       return '✋ Drag & Drop';
     case 'multipleChoice':
       return '🎯 Choose . ? !';
+    case 'scramble':
+      return '🧩 Arrange Words';
     case 'rewrite':
       return '✏️ Rewrite Sentence';
     default:
@@ -284,7 +286,7 @@ export function renderGameplayScreen({ levelId, navigate }) {
 
           <div class="bottom-primary-actions">
             ${
-              q.type === 'rewrite'
+              q.type === 'rewrite' || q.type === 'scramble'
                 ? `<button type="button" class="btn-3d btn-submit-rewrite" id="bottom-submit-btn">
                      <span>Submit Answer</span>
                      <span aria-hidden="true">✓</span>
@@ -322,6 +324,8 @@ export function renderGameplayScreen({ levelId, navigate }) {
       renderDragDrop(stage, q);
     } else if (q.type === 'multipleChoice') {
       renderMultipleChoice(stage, q);
+    } else if (q.type === 'scramble') {
+      renderScramble(stage, q);
     } else if (q.type === 'rewrite') {
       renderRewrite(stage, q);
     }
@@ -869,6 +873,193 @@ export function renderGameplayScreen({ levelId, navigate }) {
       diagnostic.classList.add('hidden');
       handleCorrect({ pointsOverride: 25 });
     });
+  }
+
+  // =========================================================
+  // MODE 5: ARRANGE JUMBLED WORDS (Sentence Scramble / Builder)
+  // =========================================================
+  function renderScramble(stage, q) {
+    const words = q.jumbledWords;
+    // Array of bank indices placed into answer tray
+    const placedIndices = [];
+
+    stage.innerHTML = `
+      <div class="puzzle-instruction">
+        <span class="step-pill">Arrange Words</span>
+        <span>Tap the word tiles in order to build the right sentence!</span>
+      </div>
+
+      <div class="scramble-answer-zone" id="sc-answer-tray" aria-label="Your built sentence">
+        <span class="scramble-placeholder">Tap words below to build your sentence...</span>
+      </div>
+
+      <div class="scramble-bank" id="sc-word-bank" aria-label="Jumbled word bank"></div>
+
+      <div class="scramble-controls-row">
+        <button type="button" class="btn-pill btn-clear-scramble" id="sc-clear-btn">
+          🔄 Clear Words
+        </button>
+      </div>
+
+      <div class="rewrite-hint-inline hidden" id="sc-diagnostic"></div>
+      <div class="rewrite-reveal-box hidden" id="sc-reveal-box">
+        <p>🕵️ Let's check the right sentence order:</p>
+        <strong class="revealed-answer">"${q.fixedSentence}"</strong>
+        <button type="button" class="btn-3d btn-use-answer" id="sc-use-revealed-btn">
+          Got It! Continue →
+        </button>
+      </div>
+    `;
+
+    const answerTray = stage.querySelector('#sc-answer-tray');
+    const wordBank = stage.querySelector('#sc-word-bank');
+    const clearBtn = stage.querySelector('#sc-clear-btn');
+    const diagnostic = stage.querySelector('#sc-diagnostic');
+    const revealBox = stage.querySelector('#sc-reveal-box');
+    const bottomSubmitBtn = main.querySelector('#bottom-submit-btn');
+
+    function redrawTiles() {
+      // Render answer tray
+      if (placedIndices.length === 0) {
+        answerTray.innerHTML = `<span class="scramble-placeholder">Tap words below to build your sentence...</span>`;
+      } else {
+        answerTray.innerHTML = placedIndices
+          .map(
+            (bankIdx, pos) => `
+            <button
+              type="button"
+              class="scramble-tile is-placed"
+              data-placed-pos="${pos}"
+              ${questionSolved ? 'disabled' : ''}
+              aria-label="Remove ${words[bankIdx]}"
+            >
+              ${words[bankIdx]}
+            </button>
+          `
+          )
+          .join('');
+      }
+
+      // Render bank
+      wordBank.innerHTML = words
+        .map((w, idx) => {
+          const isUsed = placedIndices.includes(idx);
+          return `
+            <button
+              type="button"
+              class="scramble-tile is-bank ${isUsed ? 'is-used' : ''}"
+              data-bank-idx="${idx}"
+              ${isUsed || questionSolved ? 'disabled' : ''}
+            >
+              ${w}
+            </button>
+          `;
+        })
+        .join('');
+
+      // Attach listeners
+      if (!questionSolved) {
+        answerTray.querySelectorAll('[data-placed-pos]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            soundEngine.playClick();
+            const pos = Number(btn.dataset.placedPos);
+            placedIndices.splice(pos, 1);
+            redrawTiles();
+          });
+        });
+
+        wordBank.querySelectorAll('[data-bank-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            soundEngine.playClick();
+            const idx = Number(btn.dataset.bankIdx);
+            if (!placedIndices.includes(idx)) {
+              placedIndices.push(idx);
+              redrawTiles();
+            }
+          });
+        });
+      }
+    }
+
+    clearBtn.addEventListener('click', () => {
+      if (questionSolved) return;
+      soundEngine.playClick();
+      placedIndices.length = 0;
+      diagnostic.classList.add('hidden');
+      redrawTiles();
+    });
+
+    function submitScramble() {
+      if (questionSolved) return;
+      if (placedIndices.length < words.length) {
+        const msg = `Place all ${words.length} words into the sentence box first!`;
+        diagnostic.textContent = `💡 ${msg}`;
+        diagnostic.classList.remove('hidden');
+        updateMascot('thinking', msg);
+        return;
+      }
+
+      const built = placedIndices.map((idx) => words[idx]).join(' ');
+      if (built === q.fixedSentence) {
+        answerTray.classList.add('is-solved');
+        diagnostic.classList.add('hidden');
+        revealBox.classList.add('hidden');
+        clearBtn.disabled = true;
+        if (bottomSubmitBtn) bottomSubmitBtn.disabled = true;
+        redrawTiles();
+        handleCorrect();
+      } else {
+        const expectedWords = q.fixedSentence.split(' ');
+        const builtWords = built.split(' ');
+        let rightSpots = 0;
+        for (let i = 0; i < expectedWords.length; i += 1) {
+          if (builtWords[i] === expectedWords[i]) rightSpots += 1;
+        }
+        answerTray.classList.remove('anim-shake');
+        void answerTray.offsetWidth;
+        answerTray.classList.add('anim-shake');
+
+        const tip =
+          rightSpots > 0
+            ? `Almost! ${rightSpots} out of ${expectedWords.length} words are in the right spot—tap words to swap them!`
+            : `Not quite! ${q.hint}`;
+        diagnostic.textContent = `💡 ${tip}`;
+        diagnostic.classList.remove('hidden');
+        handleWrong(tip);
+
+        if (attempts >= 3) {
+          revealBox.classList.remove('hidden');
+          updateMascot('encouraging', `No worries! Check the right sentence order below, then click "Got It!"`);
+        }
+      }
+    }
+
+    if (bottomSubmitBtn) {
+      bottomSubmitBtn.addEventListener('click', submitScramble);
+    }
+
+    stage.querySelector('#sc-use-revealed-btn').addEventListener('click', () => {
+      if (questionSolved) return;
+      const expectedWords = q.fixedSentence.split(' ');
+      const remainingPool = words.map((w, idx) => ({ w, idx }));
+      placedIndices.length = 0;
+      for (const ew of expectedWords) {
+        const foundPos = remainingPool.findIndex((p) => p.w === ew);
+        if (foundPos !== -1) {
+          placedIndices.push(remainingPool[foundPos].idx);
+          remainingPool.splice(foundPos, 1);
+        }
+      }
+      answerTray.classList.add('is-solved');
+      clearBtn.disabled = true;
+      if (bottomSubmitBtn) bottomSubmitBtn.disabled = true;
+      revealBox.classList.add('hidden');
+      diagnostic.classList.add('hidden');
+      handleCorrect({ pointsOverride: 25 });
+      redrawTiles();
+    });
+
+    redrawTiles();
   }
 
   renderQuestion();

@@ -14,13 +14,11 @@ export function renderLevelCompleteScreen({
   firstTryCount,
   totalQuestions,
   bestStreak,
-  unlockedNew,
   navigate
 }) {
   const level = getLevelById(levelId);
   const world = getWorldForLevel(levelId);
   const nextLevel = levelId < TOTAL_LEVELS ? getLevelById(levelId + 1) : null;
-  const nextWorld = nextLevel ? getWorldForLevel(nextLevel.id) : null;
 
   const container = document.createElement('div');
   container.className = `screen screen-complete ${world.isDark ? 'is-mystery-theme' : ''}`;
@@ -66,19 +64,6 @@ export function renderLevelCompleteScreen({
           .join('')}
       </div>
 
-      ${
-        unlockedNew
-          ? `<div class="unlock-banner">
-               <span>🔓</span>
-               <span>Unlocked: <strong>Level ${unlockedNew} — ${nextLevel?.name || ''}</strong>${
-              nextWorld && nextWorld.id !== world.id
-                ? ` (${nextWorld.badgeEmoji} New World: ${nextWorld.name}!)`
-                : ''
-            }</span>
-             </div>`
-          : ''
-      }
-
       <div class="complete-stats-grid">
         <div class="complete-stat">
           <span class="cs-val">${score}</span>
@@ -99,9 +84,9 @@ export function renderLevelCompleteScreen({
         size: 96,
         message:
           levelId === TOTAL_LEVELS
-            ? 'You conquered ALL 3 worlds and solved the Ultimate Mystery! Come claim your Grand Trophy!'
+            ? 'You conquered Level 20—the Grand Detective Challenge! Come claim your Grand Trophy!'
             : nextLevel
-            ? `Woohoo! Ready for Level ${nextLevel.id}: ${nextLevel.name}?`
+            ? `Woohoo! Ready for Level ${nextLevel.id}: ${nextLevel.name}, or pick any level on the map!`
             : 'Amazing detective work!'
       })}
 
@@ -161,7 +146,7 @@ export function renderLevelCompleteScreen({
 
   main.querySelector('#lc-map-btn').addEventListener('click', () => {
     soundEngine.playClick();
-    navigate('levelSelect', { newlyUnlockedLevel: unlockedNew });
+    navigate('levelSelect');
   });
 
   return container;

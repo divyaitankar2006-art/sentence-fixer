@@ -47,11 +47,7 @@ export function renderTopBar({
       }
       <button type="button" class="btn-icon-toggle ${soundEngine.soundOn ? 'is-on' : 'is-off'}" id="toggle-sound-btn" aria-label="Toggle Sound Effects" title="Sound Effects">
         <span class="toggle-emoji">${soundEngine.soundOn ? '🔊' : '🔇'}</span>
-        <span class="toggle-label">SFX ${soundEngine.soundOn ? 'ON' : 'OFF'}</span>
-      </button>
-      <button type="button" class="btn-icon-toggle ${soundEngine.musicOn ? 'is-on' : 'is-off'}" id="toggle-music-btn" aria-label="Toggle Background Music" title="Background Music">
-        <span class="toggle-emoji">${soundEngine.musicOn ? '🎵' : '🔕'}</span>
-        <span class="toggle-label">Music ${soundEngine.musicOn ? 'ON' : 'OFF'}</span>
+        <span class="toggle-label">Sound ${soundEngine.soundOn ? 'ON' : 'OFF'}</span>
       </button>
     </div>
   `;
@@ -69,17 +65,7 @@ export function renderTopBar({
     sfxBtn.classList.toggle('is-on', isOn);
     sfxBtn.classList.toggle('is-off', !isOn);
     sfxBtn.querySelector('.toggle-emoji').textContent = isOn ? '🔊' : '🔇';
-    sfxBtn.querySelector('.toggle-label').textContent = `SFX ${isOn ? 'ON' : 'OFF'}`;
-  });
-
-  const musicBtn = wrapper.querySelector('#toggle-music-btn');
-  musicBtn.addEventListener('click', () => {
-    soundEngine.playClick();
-    const isOn = soundEngine.toggleMusic();
-    musicBtn.classList.toggle('is-on', isOn);
-    musicBtn.classList.toggle('is-off', !isOn);
-    musicBtn.querySelector('.toggle-emoji').textContent = isOn ? '🎵' : '🔕';
-    musicBtn.querySelector('.toggle-label').textContent = `Music ${isOn ? 'ON' : 'OFF'}`;
+    sfxBtn.querySelector('.toggle-label').textContent = `Sound ${isOn ? 'ON' : 'OFF'}`;
   });
 
   return wrapper;

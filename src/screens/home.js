@@ -31,13 +31,16 @@ export function renderHomeScreen({ navigate }) {
 
   const worldBadgesHtml = WORLDS.map((w) => {
     const [start, end] = w.levelRange;
-    const isUnlocked = state.unlockedLevel >= start;
-    const isCleared = state.completedLevels.includes(end);
+    let clearedInWorld = 0;
+    for (let id = start; id <= end; id += 1) {
+      if (state.completedLevels.includes(id)) clearedInWorld += 1;
+    }
+    const isCleared = clearedInWorld === 5;
     return `
-      <div class="home-world-pill ${isCleared ? 'is-cleared' : isUnlocked ? 'is-active' : 'is-locked'}">
+      <div class="home-world-pill ${isCleared ? 'is-cleared' : 'is-active'}">
         <span>${w.badgeEmoji}</span>
         <span>${w.shortName}</span>
-        <span>${isCleared ? '✓' : isUnlocked ? '🔓' : '🔒'}</span>
+        <span>${isCleared ? '✓' : `${clearedInWorld}/5`}</span>
       </div>
     `;
   }).join('');
@@ -52,7 +55,7 @@ export function renderHomeScreen({ navigate }) {
       </div>
 
       <div class="home-badge-row">
-        <span class="pill-tag">🕵️‍♂️ Magical Detective Adventure • 3 Worlds • 15 Levels</span>
+        <span class="pill-tag">🕵️‍♂️ 3D Detective Adventure • 4 Worlds • 20 Unlocked Levels</span>
       </div>
 
       <div class="home-logo-wrap">
@@ -71,7 +74,7 @@ export function renderHomeScreen({ navigate }) {
             ${renderDetectiveSVG({ mood: 'excited', size: 185 })}
           </div>
           <div class="home-bubble">
-            <p>✨ Join me across <strong>3 Mystery Worlds</strong> to fix broken sentences!</p>
+            <p>✨ Explore all <strong>4 Worlds &amp; 20 Levels</strong> right now to fix broken sentences!</p>
           </div>
         </div>
 

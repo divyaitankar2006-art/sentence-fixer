@@ -12,7 +12,7 @@ import {
   resetProgress
 } from '../utils/storage.js';
 
-export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null }) {
+export function renderLevelSelectScreen({ navigate }) {
   const state = loadProgress();
   const totalStars = getTotalStars(state);
   const completedCount = state.completedLevels.length;
@@ -25,55 +25,49 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
     renderTopBar({
       backLabel: 'Home',
       onBack: () => navigate('home'),
-      title: 'Adventure Map'
+      title: '4-World Adventure Map'
     })
   );
 
   const main = document.createElement('main');
   main.className = 'map-main';
 
-  const mascotLine = newlyUnlockedLevel
-    ? `Woohoo! Level ${newlyUnlockedLevel} is now unlocked! Tap it to keep going!`
-    : completedCount === TOTAL_LEVELS
-    ? 'Incredible! You conquered all 3 worlds and 15 levels! Claim your Trophy or replay any stage!'
-    : `Choose a world stop! Level ${state.unlockedLevel} is ready for you!`;
+  const mascotLine =
+    completedCount === TOTAL_LEVELS
+      ? 'Incredible! You solved all 20 levels across 4 worlds! Replay any stage or claim your Grand Trophy!'
+      : 'All 20 levels across 4 magical worlds are unlocked! Pick ANY world and start solving!';
 
   const worldsHtml = WORLDS.map((world) => {
     const worldLevels = LEVELS.filter((l) => l.worldId === world.id);
-    const [startLvl] = world.levelRange;
-    const isWorldUnlocked = state.unlockedLevel >= startLvl;
     const worldStars = worldLevels.reduce((sum, l) => sum + (state.stars[l.id] || 0), 0);
 
     const nodesHtml = worldLevels
       .map((level, idx) => {
-        const isUnlocked = level.id <= state.unlockedLevel;
         const isCompleted = state.completedLevels.includes(level.id);
         const starsEarned = state.stars[level.id] || 0;
-        const isJustUnlocked = newlyUnlockedLevel === level.id;
+        const bestScore = state.bestScores[level.id] || 0;
         const offsetClass = idx % 2 === 0 ? 'node-offset-up' : 'node-offset-down';
 
         return `
           <div class="map-node-slot ${offsetClass} ${level.isBoss ? 'is-boss-slot' : ''}">
             ${
               idx > 0
-                ? `<div class="path-connector ${isUnlocked ? 'is-lit' : ''}" aria-hidden="true">
+                ? `<div class="path-connector is-lit" aria-hidden="true">
                      <span>•</span><span>•</span><span>•</span>
                    </div>`
                 : ''
             }
             <div
-              class="map-node-card ${isUnlocked ? 'is-unlocked' : 'is-locked'} ${
-          isCompleted ? 'is-completed' : ''
-        } ${isJustUnlocked ? 'is-just-unlocked' : ''} ${level.isBoss ? 'is-boss-node' : ''} ${
-          level.isFinalBoss ? 'is-final-boss-node' : ''
-        }"
+              class="map-node-card is-unlocked ${isCompleted ? 'is-completed' : ''} ${
+          level.isBoss ? 'is-boss-node' : ''
+        } ${level.isFinalBoss ? 'is-final-boss-node' : ''}"
               style="--node-color: ${level.themeColor}; --node-accent: ${level.accentColor}"
               data-level-id="${level.id}"
             >
               ${
                 level.isBoss
                   ? `<div class="boss-crown-tag">${
-                      level.isFinalBoss ? '👑 FINAL BOSS' : '⚔️ BOSS'
+                      level.isFinalBoss ? '👑 GRAND BOSS' : '⚔️ BOSS'
                     }</div>`
                   : ''
               }
@@ -82,10 +76,9 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
                 type="button"
                 class="circle-level-btn"
                 data-start-level="${level.id}"
-                ${isUnlocked ? '' : 'disabled'}
-                aria-label="Level ${level.id}: ${level.name}${isUnlocked ? '' : ' (Locked)'}"
+                aria-label="Level ${level.id}: ${level.name}"
               >
-                <span class="circle-icon" aria-hidden="true">${isUnlocked ? level.iconEmoji : '🔒'}</span>
+                <span class="circle-icon" aria-hidden="true">${level.iconEmoji}</span>
                 <span class="circle-num">${level.id}</span>
                 ${
                   isCompleted
@@ -103,6 +96,11 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
               <div class="node-label-box">
                 <strong class="node-title">${level.name}</strong>
                 <span class="node-mode">${level.gameplayLabel}</span>
+                ${
+                  bestScore > 0
+                    ? `<span class="node-best-score">Best: ${bestScore}</span>`
+                    : ''
+                }
               </div>
             </div>
           </div>
@@ -112,9 +110,7 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
 
     return `
       <section
-        class="world-zone world-${world.slug} ${world.isDark ? 'is-dark-world' : ''} ${
-      isWorldUnlocked ? 'is-world-open' : 'is-world-locked'
-    }"
+        class="world-zone world-${world.slug} ${world.isDark ? 'is-dark-world' : ''} is-world-open"
         id="world-section-${world.id}"
         style="background: ${world.bgGradient}; --world-accent: ${world.accentColor}"
       >
@@ -123,9 +119,7 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
         <div class="world-zone-inner">
           <div class="world-banner-header">
             <div class="world-title-group">
-              <span class="world-pill">WORLD ${world.id} • LEVELS ${world.levelRange[0]}–${
-      world.levelRange[1]
-    }</span>
+              <span class="world-pill">LEVELS ${world.levelRange[0]}–${world.levelRange[1]} • ALL UNLOCKED</span>
               <h2 class="world-heading">${world.badgeEmoji} ${world.name}</h2>
               <p class="world-tagline">${world.tagline}</p>
             </div>
@@ -133,7 +127,6 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
             <div class="world-progress-pill">
               ${renderStarSVG({ filled: true, size: 22 })}
               <span><strong>${worldStars}</strong> / 15 Stars</span>
-              ${!isWorldUnlocked ? '<span class="world-lock-chip">🔒 Locked</span>' : ''}
             </div>
           </div>
 
@@ -149,7 +142,7 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
     <div class="map-container">
       <div class="map-header-row">
         <div class="map-title-block">
-          <h1 class="section-title">Magical Adventure Map 🗺️</h1>
+          <h1 class="section-title">3D Adventure Map 🗺️</h1>
           <div class="overall-progress-card">
             <div class="overall-progress-top">
               <span class="progress-label">Journey Progress: <strong>${completedCount} / ${TOTAL_LEVELS} Levels (${completionPct}%)</strong></span>
@@ -173,7 +166,7 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
         </div>
 
         ${renderMascotHelper({
-          mood: newlyUnlockedLevel ? 'excited' : 'happy',
+          mood: 'happy',
           size: 92,
           message: mascotLine
         })}
@@ -192,7 +185,7 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
             : ''
         }
         <button type="button" class="btn-pill btn-reset-progress" id="reset-progress-btn">
-          🔄 Reset Progress
+          🔄 Reset Stars &amp; Scores
         </button>
       </div>
     </div>
@@ -200,8 +193,8 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
     <div class="modal-backdrop hidden" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
       <div class="modal-card">
         <div class="modal-emoji">🧭</div>
-        <h2 id="reset-modal-title">Start a Fresh Adventure?</h2>
-        <p>This will clear your stars and lock Levels 2–15 again so you can replay from Beginner Village.</p>
+        <h2 id="reset-modal-title">Reset Stars &amp; Scores?</h2>
+        <p>This will clear your earned stars and scores so you can replay fresh. All 20 levels will stay unlocked!</p>
         <div class="modal-actions">
           <button type="button" class="btn-3d btn-modal-cancel" id="cancel-reset-btn">Keep My Stars</button>
           <button type="button" class="btn-3d btn-modal-confirm" id="confirm-reset-btn">Yes, Reset!</button>
@@ -211,10 +204,6 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
   `;
 
   container.appendChild(main);
-
-  if (newlyUnlockedLevel) {
-    soundEngine.playUnlock();
-  }
 
   main.querySelectorAll('[data-jump-world]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -228,7 +217,6 @@ export function renderLevelSelectScreen({ navigate, newlyUnlockedLevel = null })
 
   main.querySelectorAll('[data-start-level]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (btn.disabled) return;
       const id = Number(btn.getAttribute('data-start-level'));
       soundEngine.playClick();
       navigate('gameplay', { levelId: id });

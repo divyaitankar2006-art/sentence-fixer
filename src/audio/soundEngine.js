@@ -4,11 +4,7 @@ class SoundEngine {
   constructor() {
     const { settings } = loadProgress();
     this.soundOn = settings.soundOn;
-    this.musicOn = settings.musicOn;
     this.ctx = null;
-    this.musicTimer = null;
-    this.stepIndex = 0;
-    this.hasUserGesture = false;
   }
 
   ensureContext() {
@@ -24,11 +20,7 @@ class SoundEngine {
   }
 
   unlockFromGesture() {
-    this.hasUserGesture = true;
     this.ensureContext();
-    if (this.musicOn && !this.musicTimer) {
-      this.startMusic();
-    }
   }
 
   toggleSound() {
@@ -38,18 +30,6 @@ class SoundEngine {
       this.playClick();
     }
     return this.soundOn;
-  }
-
-  toggleMusic() {
-    this.musicOn = !this.musicOn;
-    updateSettings({ musicOn: this.musicOn });
-    if (this.musicOn) {
-      this.ensureContext();
-      this.startMusic();
-    } else {
-      this.stopMusic();
-    }
-    return this.musicOn;
   }
 
   playTone({ freq, type = 'sine', duration = 0.16, gain = 0.12, delay = 0, slideTo = null }) {
@@ -116,22 +96,6 @@ class SoundEngine {
     this.playTone({ freq: freq * 1.5, type: 'sine', duration: 0.22, gain: 0.06, delay: 0.04 });
   }
 
-  playUnlock() {
-    if (!this.soundOn) return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const arp = [523.25, 659.25, 783.99, 987.77, 1318.51];
-    arp.forEach((freq, idx) => {
-      this.playTone({
-        freq,
-        type: 'sine',
-        duration: 0.24,
-        gain: 0.1,
-        delay: idx * 0.065
-      });
-    });
-  }
-
   playCelebrate() {
     if (!this.soundOn) return;
     const ctx = this.ensureContext();
@@ -148,59 +112,6 @@ class SoundEngine {
       this.playTone({ freq: n.f, type: 'triangle', duration: n.d, gain: 0.12, delay: n.t });
     });
   }
-
-  startMusic() {
-    if (!this.musicOn || this.musicTimer || !this.hasUserGesture) return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    // Gentle cheerful pentatonic marimba loop (16-step pattern)
-    const melody = [
-      523.25, 0, 659.25, 783.99,
-      659.25, 0, 587.33, 523.25,
-      587.33, 0, 659.25, 783.99,
-      880.0, 0, 783.99, 659.25
-    ];
-    const bass = [
-      261.63, 0, 0, 0,
-      196.0, 0, 0, 0,
-      220.0, 0, 0, 0,
-      196.0, 0, 0, 0
-    ];
-
-    this.musicTimer = window.setInterval(() => {
-      if (!this.musicOn || !this.ctx || this.ctx.state !== 'running') return;
-      const idx = this.stepIndex % melody.length;
-      const mFreq = melody[idx];
-      const bFreq = bass[idx];
-
-      if (mFreq > 0) {
-        this.playTone({
-          freq: mFreq,
-          type: 'sine',
-          duration: 0.26,
-          gain: 0.028
-        });
-      }
-      if (bFreq > 0) {
-        this.playTone({
-          freq: bFreq,
-          type: 'triangle',
-          duration: 0.45,
-          gain: 0.02
-        });
-      }
-      this.stepIndex += 1;
-    }, 340);
-  }
-
-  stopMusic() {
-    if (this.musicTimer) {
-      clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
-  }
 }
 
 export const soundEngine = new SoundEngine();
-
